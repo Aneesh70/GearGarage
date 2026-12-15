@@ -67,3 +67,59 @@ export async function listProducts(query: CatalogueQuery, vehicleId: number | nu
 
   return { items, total, page, pageCount, fitIgnored: query.fit === "1" && vehicleId === null }
 }
+
+export type CompatibleVehicle = {
+  id: number
+  type: "car" | "bike"
+  brand: string
+  model: string
+  year: number
+}
+
+export type ProductDetail = {
+  id: number
+  name: string
+  category: ProductCardData["category"]
+  price: number
+  stock: number
+  imageUrl: string
+  description: string
+  isUniversal: boolean
+  fit: FitState
+  compatibleVehicles: CompatibleVehicle[]
+}
+
+// One product for its page. Hidden (inactive) products are treated as missing.
+export async function getProduct(id: number, vehicleId: number | null): Promise<ProductDetail | null> {
+  const row = await db.product.findFirst({
+    where: { id, isActive: true },
+    select: {
+      id: true,
+      name: true,
+      category: true,
+      price: true,
+      stock: true,
+      imageUrl: true,
+      description: true,
+      isUniversal: true,
+      fits: {
+        select: { vehicle: { select: { id: true, type: true, brand: true, model: true, year: true } } },
+      },
+    },
+  })
+  if (!row) return null
+
+  const { fits, ...product } = row
+  const fitSet = await getFitSet(vehicleId, [product.id])
+  const compatibleVehicles = fits
+    .map((fit) => fit.vehicle)
+    .sort(
+      (a, b) =>
+        a.type.localeCompare(b.type) ||
+        a.brand.localeCompare(b.brand) ||
+        a.model.localeCompare(b.model) ||
+        a.year - b.year,
+    )
+
+  return { ...product, fit: fitState(product.id, fitSet, vehicleId), compatibleVehicles }
+}

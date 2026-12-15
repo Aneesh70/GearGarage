@@ -77,8 +77,8 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 ### FR-3 to FR-6 Catalogue
 - [x] Product list (active products only) with pagination
 - [x] Keyword search, category, price range, sorting and "Fits my vehicle only"; filters kept in the URL; friendly empty state
-- [ ] Fit logic in `lib/fit`; "Fits your vehicle" tag on cards and product page; "does not fit" notice
-- [ ] Product page: image, Rs price format, stock status, compatible vehicles, quantity capped at stock
+- [x] Fit logic in `lib/fit`; "Fits your vehicle" tag on cards and product page; "does not fit" notice
+- [x] Product page: image, Rs price format, stock status, compatible vehicles, quantity capped at stock
 
 ### FR-7 Cart
 - [ ] Database-backed cart: add (merging existing items), increase, decrease, remove; minimum 1, maximum stock

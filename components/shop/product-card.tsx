@@ -4,13 +4,12 @@ import Link from "next/link"
 
 import { formatRupees } from "@/lib/format"
 import type { ProductCardData } from "@/lib/products"
+import { stockStatus } from "@/lib/stock"
 import { CATEGORY_LABELS } from "@/lib/validation/catalogue"
-
-const LOW_STOCK_AT = 5
 
 export function ProductCard({ product }: { product: ProductCardData }) {
   const category = CATEGORY_LABELS[product.category]
-  const outOfStock = product.stock === 0
+  const stock = stockStatus(product.stock)
 
   return (
     <li className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface">
@@ -26,11 +25,11 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
             className="object-cover"
           />
-          {outOfStock ? (
+          {stock === "out" ? (
             <span className="absolute top-2 left-2 rounded-md bg-background/90 px-2 py-1 text-xs font-medium">
               Out of stock
             </span>
-          ) : product.stock <= LOW_STOCK_AT ? (
+          ) : stock === "low" ? (
             <span className="absolute top-2 left-2 rounded-md bg-background/90 px-2 py-1 text-xs font-medium text-warning">
               Only {product.stock} left
             </span>

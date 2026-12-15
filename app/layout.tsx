@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} dark h-full`}>
-      <body className="flex min-h-full flex-col">
+      <body className="flex min-h-full flex-col has-[[data-sticky-bar]]:pb-20 md:has-[[data-sticky-bar]]:pb-0">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"

@@ -2,10 +2,12 @@ import * as z from "zod"
 
 export const VEHICLE_TYPES = ["car", "bike"] as const
 
-export const vehicleIdSchema = z.coerce
+export const positiveIdSchema = z.coerce
   .number({ error: "Choose a vehicle" })
   .int("Choose a vehicle")
   .positive("Choose a vehicle")
+
+export const vehicleIdSchema = positiveIdSchema
 
 // Query string of GET /api/vehicles: each dropdown level needs the choices above it.
 export const vehicleQuerySchema = z
