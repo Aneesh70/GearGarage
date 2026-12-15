@@ -81,8 +81,8 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 - [x] Product page: image, Rs price format, stock status, compatible vehicles, quantity capped at stock
 
 ### FR-7 Cart
-- [ ] Database-backed cart: add (merging existing items), increase, decrease, remove; minimum 1, maximum stock
-- [ ] Header cart count and live subtotal; logged-out Add to cart redirects to login and returns to the product
+- [x] Database-backed cart: add (merging existing items), increase, decrease, remove; minimum 1, maximum stock
+- [x] Header cart count and live subtotal; logged-out Add to cart redirects to login and returns to the product
 
 ### FR-8 Checkout
 - [ ] Address form with server validation (name, 10-digit phone, address, city, 6-digit pincode)

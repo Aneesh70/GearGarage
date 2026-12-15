@@ -7,14 +7,19 @@ import { MobileNav } from "@/components/shop/mobile-nav"
 import { VehicleChip } from "@/components/shop/vehicle-chip"
 import { buttonVariants } from "@/components/ui/button"
 import { getSessionUser } from "@/lib/auth/session"
+import { getCartCount } from "@/lib/cart"
 import { getActiveVehicle, getGarage } from "@/lib/vehicles"
 import { cn } from "@/lib/utils"
 
 // The account area and the vehicle chip read the session and the garage (steps 2.2 and 2.3).
-// The cart count is still a placeholder until step 2.6.
+// The cart count comes from the database (step 2.6).
 export async function Header() {
   const user = await getSessionUser()
-  const [garage, active] = await Promise.all([user ? getGarage(user.id) : null, getActiveVehicle()])
+  const [garage, active, cartCount] = await Promise.all([
+    user ? getGarage(user.id) : null,
+    getActiveVehicle(),
+    user ? getCartCount(user.id) : 0,
+  ])
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface">
@@ -63,13 +68,15 @@ export async function Header() {
 
           <Link
             href="/cart"
-            aria-label="Cart, 0 items"
+            aria-label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
             className="relative inline-flex size-11 items-center justify-center rounded-md hover:bg-muted"
           >
             <ShoppingCart className="size-5" aria-hidden="true" />
-            <span className="tabular absolute top-1 right-0.5 min-w-4 rounded-full bg-primary px-1 text-center text-[0.6875rem] leading-4 font-semibold text-primary-foreground">
-              0
-            </span>
+            {cartCount > 0 && (
+              <span className="tabular absolute top-1 right-0.5 min-w-4 rounded-full bg-primary px-1 text-center text-[0.6875rem] leading-4 font-semibold text-primary-foreground">
+                {cartCount}
+              </span>
+            )}
           </Link>
 
           {user ? (

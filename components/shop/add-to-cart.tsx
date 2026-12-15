@@ -17,24 +17,47 @@ type AddToCartProps = {
 
 // Quantity stepper (1 up to the stock) and the Add to cart button. On a phone the button also
 // appears in a sticky bar with the price. A visitor is sent to log in and brought back here.
-// Saving to the cart arrives in step 2.6, so a logged-in shopper only sees a notice for now.
+// The server caps the line at the stock and says so; the header count refreshes afterwards.
 export function AddToCart({ productId, stock, price, isLoggedIn }: AddToCartProps) {
   const router = useRouter()
   const [quantity, setQuantity] = useState(1)
+  const [adding, setAdding] = useState(false)
   const soldOut = stock <= 0
 
-  function add() {
-    if (!isLoggedIn) {
-      router.push(`/login?next=${encodeURIComponent(`/products/${productId}`)}`)
-      return
+  function goToLogin() {
+    router.push(`/login?next=${encodeURIComponent(`/products/${productId}`)}`)
+  }
+
+  async function add() {
+    if (!isLoggedIn) return goToLogin()
+    setAdding(true)
+    try {
+      const response = await fetch("/api/cart", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId, quantity }),
+      })
+      if (response.status === 401) return goToLogin()
+      const body = await response.json().catch(() => null)
+      if (!response.ok) {
+        toast.error(body?.error?.message ?? "Could not add to cart. Please try again.")
+        return
+      }
+      toast.success(
+        body.capped ? `Only ${stock} available. Your cart now has ${body.quantity}.` : "Added to cart",
+      )
+      router.refresh()
+    } catch {
+      toast.error("Could not reach the server. Check your connection and try again.")
+    } finally {
+      setAdding(false)
     }
-    toast.info("The cart arrives in the next step. Nothing was added yet.")
   }
 
   const button = (
-    <Button type="button" size="lg" className="h-11 w-full sm:w-auto sm:min-w-44" disabled={soldOut} onClick={add}>
+    <Button type="button" size="lg" className="h-11 w-full sm:w-auto sm:min-w-44" disabled={soldOut || adding} onClick={add}>
       <ShoppingCart className="size-4" aria-hidden="true" />
-      {soldOut ? "Out of stock" : "Add to cart"}
+      {soldOut ? "Out of stock" : adding ? "Adding..." : "Add to cart"}
     </Button>
   )
 
