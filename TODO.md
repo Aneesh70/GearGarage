@@ -100,9 +100,9 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 - [x] Orders: list all and change status (Placed, Shipped, Delivered)
 
 ### Gate 1: MVP acceptance
-- [ ] Core acceptance checks T-1 to T-4 pass on the live URL
-- [ ] Wrong-use checks T-5 to T-11 pass for MVP features
-- [ ] Secret scan, commit and push
+- [x] Core acceptance checks T-1 to T-4 pass on the live URL
+- [x] Wrong-use checks T-5 to T-11 pass for MVP features
+- [x] Secret scan, commit and push
 
 ## Phase 3: Tier 2 stretch features
 
