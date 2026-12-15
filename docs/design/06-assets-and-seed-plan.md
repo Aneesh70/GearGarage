@@ -127,10 +127,14 @@ Passwords for demo logins are defined in the seed script and copied to the READM
 | Anita | user | `anita@example.com` | V3 |
 | Vikram | user | `vikram@example.com` | B1 |
 | Sneha | user | `sneha@example.com` | V1 |
+| Karan | user | `karan@example.com` | none |
+| Divya | user | `divya@example.com` | none |
 
 Because the live site is public, the demo admin login is for demonstration only; rotate or remove it after the demo.
 
-### Orders (7)
+Karan and Divya are extra buyers added in step 2.1 so every review has a matching order (see the two extra orders below).
+
+### Orders (9)
 
 Past orders so history, statuses and reviews work from the first load. Each has realistic address data (fictional), `price_at_purchase` equal to the seed price, and `payment_ref` of the form `DEMO-xxxx`.
 
@@ -143,6 +147,8 @@ Past orders so history, statuses and reviews work from the first load. Each has 
 | Rohan | P17 | Shipped | Shows status in history |
 | Anita | P09 | Placed | Admin can move it forward live |
 | Vikram | P05 plus installation (Rs 299, a future date) | Placed | Shows installation line (S-4) |
+| Karan | P17, P01, P09 | Delivered | Third P01 review, fourth P17 review, first extra P09 review |
+| Divya | P17, P09 | Delivered | Fifth P17 review, second P09 review |
 
 ### Reviews (12)
 
@@ -153,7 +159,7 @@ Past orders so history, statuses and reviews work from the first load. Each has 
 | P28 Handlebar Mount | 2 | Below the threshold; Rohan's live third review creates the summary (S-3 demo) |
 | P09 LED Bulb (bikes) | 2 | No summary |
 
-Seeded summaries are written by hand in the seed file and marked as normal `review_summaries` rows, so the demo works even if the AI key fails. Reviewers must have a matching delivered order so the seed data obeys the buyer-only rule. P17 reviews come from Anita, Vikram, Sneha and two other seeded buyers (extra order rows are created for them as needed).
+Seeded summaries are written by hand in the seed file and marked as normal `review_summaries` rows, so the demo works even if the AI key fails. Reviewers must have a matching delivered order so the seed data obeys the buyer-only rule. P17 reviews come from Anita, Vikram, Sneha, Karan and Divya.
 
 ## 6. Coupons (O-7)
 
@@ -170,6 +176,7 @@ Requirements (PRD): real images for all 30+ products, none broken, stored as URL
 | Decision | Detail |
 | --- | --- |
 | Source | Royalty-free photos (Unsplash, Pexels, or Wikimedia Commons with a permissive licence), chosen by hand per product type |
+| Result (step 2.1) | Commons had no usable free photos of car covers, car headlights, phone mounts or dashboard mats, so 15 products have real photos and 18 have generated placeholders (see `docs/image-credits.md`) |
 | Storage | Downloaded into the repository under `public/products/` and referenced as `/products/p01-swift-body-cover.jpg`. This removes the risk of hotlinked images disappearing or blocking the live site |
 | Fallback | If no suitable photo is found for a product, use a generated branded placeholder (SVG with the category icon on the dark surface colour). A broken image is never allowed |
 | Format and size | 4:3 JPEG or WebP, 800 x 600, under 150 KB, served through `next/image` |

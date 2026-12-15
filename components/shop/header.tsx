@@ -1,18 +1,25 @@
 import Link from "next/link"
-import { Car, Search, ShoppingCart } from "lucide-react"
+import { Search, ShoppingCart } from "lucide-react"
 
+import { AccountMenu } from "@/components/shop/account-menu"
 import { Logo } from "@/components/shop/logo"
 import { MobileNav } from "@/components/shop/mobile-nav"
+import { VehicleChip } from "@/components/shop/vehicle-chip"
 import { buttonVariants } from "@/components/ui/button"
+import { getSessionUser } from "@/lib/auth/session"
+import { getActiveVehicle, getGarage } from "@/lib/vehicles"
 import { cn } from "@/lib/utils"
 
-// Placeholder header (step 1.2). Later steps replace the vehicle chip, cart count and
-// account links with real data from the session and the database.
-export function Header() {
+// The account area and the vehicle chip read the session and the garage (steps 2.2 and 2.3).
+// The cart count is still a placeholder until step 2.6.
+export async function Header() {
+  const user = await getSessionUser()
+  const [garage, active] = await Promise.all([user ? getGarage(user.id) : null, getActiveVehicle()])
+
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface">
       <div className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
-        <MobileNav />
+        <MobileNav user={user ? { name: user.name, isAdmin: user.role === "admin" } : null} />
         <Logo />
 
         <form
@@ -46,13 +53,7 @@ export function Header() {
             Bundles
           </Link>
 
-          <Link
-            href="/garage"
-            className="inline-flex min-h-11 max-w-[9.5rem] items-center gap-2 rounded-full border border-input px-3 text-sm hover:bg-muted"
-          >
-            <Car className="size-4 shrink-0 text-primary" aria-hidden="true" />
-            <span className="truncate">Add your vehicle</span>
-          </Link>
+          <VehicleChip active={active} garage={garage} />
 
           <Link
             href="/cart"
@@ -65,17 +66,21 @@ export function Header() {
             </span>
           </Link>
 
-          <div className="hidden items-center gap-1 md:flex">
-            <Link
-              href="/login"
-              className={cn(buttonVariants({ variant: "ghost" }), "h-11 px-3")}
-            >
-              Log in
-            </Link>
-            <Link href="/signup" className={cn(buttonVariants(), "h-11 px-4")}>
-              Sign up
-            </Link>
-          </div>
+          {user ? (
+            <AccountMenu name={user.name} isAdmin={user.role === "admin"} />
+          ) : (
+            <div className="hidden items-center gap-1 md:flex">
+              <Link
+                href="/login"
+                className={cn(buttonVariants({ variant: "ghost" }), "h-11 px-3")}
+              >
+                Log in
+              </Link>
+              <Link href="/signup" className={cn(buttonVariants(), "h-11 px-4")}>
+                Sign up
+              </Link>
+            </div>
+          )}
         </nav>
       </div>
     </header>

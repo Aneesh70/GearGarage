@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useState } from "react"
 import { Menu } from "lucide-react"
 
+import { useLogout } from "@/components/shop/use-logout"
 import { Button } from "@/components/ui/button"
 import {
   Sheet,
@@ -14,17 +15,32 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 
-const links = [
-  { href: "/bundles", label: "Bundles" },
-  { href: "/garage", label: "My Garage" },
-  { href: "/orders", label: "Orders" },
-  { href: "/login", label: "Log in" },
-  { href: "/signup", label: "Sign up" },
-]
+type MobileNavProps = {
+  user: { name: string; isAdmin: boolean } | null
+}
 
-// Placeholder menu: the real items depend on login state and are wired in later steps.
-export function MobileNav() {
+// Same items as the desktop header and account menu (docs/design/02, section 6).
+function menuLinks(user: MobileNavProps["user"]) {
+  if (!user) {
+    return [
+      { href: "/bundles", label: "Bundles" },
+      { href: "/login", label: "Log in" },
+      { href: "/signup", label: "Sign up" },
+    ]
+  }
+  return [
+    { href: "/bundles", label: "Bundles" },
+    { href: "/garage", label: "My Garage" },
+    { href: "/orders", label: "Orders" },
+    { href: "/wishlist", label: "Wishlist" },
+    ...(user.isAdmin ? [{ href: "/admin", label: "Admin" }] : []),
+  ]
+}
+
+export function MobileNav({ user }: MobileNavProps) {
   const [open, setOpen] = useState(false)
+  const logout = useLogout()
+  const links = menuLinks(user)
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -37,7 +53,7 @@ export function MobileNav() {
       </SheetTrigger>
       <SheetContent side="left">
         <SheetHeader>
-          <SheetTitle>Menu</SheetTitle>
+          <SheetTitle>{user ? user.name : "Menu"}</SheetTitle>
           <SheetDescription className="sr-only">Main navigation</SheetDescription>
         </SheetHeader>
         <nav aria-label="Mobile" className="flex flex-col gap-1 px-4">
@@ -51,6 +67,18 @@ export function MobileNav() {
               {link.label}
             </Link>
           ))}
+          {user && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false)
+                void logout()
+              }}
+              className="flex min-h-11 items-center rounded-md px-2 text-left text-base hover:bg-muted"
+            >
+              Log out
+            </button>
+          )}
         </nav>
       </SheetContent>
     </Sheet>

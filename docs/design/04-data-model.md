@@ -49,6 +49,7 @@ erDiagram
         int user_id PK
         int vehicle_id PK
         bool is_active
+        datetime created_at
     }
     products {
         int id PK
@@ -211,7 +212,8 @@ model Vehicle {
 model UserVehicle {
   userId    Int     @map("user_id")
   vehicleId Int     @map("vehicle_id")
-  isActive  Boolean @default(false) @map("is_active")
+  isActive  Boolean  @default(false) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") // order of the garage; "most recent" on removal
 
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Restrict)

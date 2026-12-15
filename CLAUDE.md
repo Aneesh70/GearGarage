@@ -31,8 +31,8 @@ If a design file and the PRD disagree, stop and ask. Do not guess.
 | --- | --- |
 | App | Next.js 16 (App Router, Turbopack) with TypeScript, strict mode. `cacheComponents` and `partialPrefetching` are switched off (decided in step 1.2), so pages that read cookies or the database render per request. `experimental.authInterrupts` is on: call `forbidden()` to show `app/forbidden.tsx` (the 403 page) and `notFound()` for the 404 |
 | Styling | Tailwind CSS with shadcn/ui; tokens from `docs/design/01-brand-and-theme.md` (dark theme only, single accent) |
-| Database | PostgreSQL on Supabase, accessed only through Prisma 7 with the `pg` driver adapter. `DATABASE_URL` is the pooled connection (port 6543) used by the app in `lib/db.ts`; `DIRECT_URL` is the non-pooled connection used by the Prisma CLI through `prisma.config.ts`. The generated client lives in `generated/prisma` (git-ignored, rebuilt by `postinstall`). Import the client only from `lib/db.ts` |
-| Auth | Own code: bcrypt plus a signed httpOnly cookie (JWT, HS256) |
+| Database | PostgreSQL on Supabase, accessed only through Prisma 7 with the `pg` driver adapter. `DATABASE_URL` is the pooled connection (port 6543) used by the app in `lib/db.ts`; `DIRECT_URL` is the non-pooled connection used by the Prisma CLI through `prisma.config.ts`. The generated client lives in `generated/prisma` (git-ignored, rebuilt by `postinstall`). Import the client only from `lib/db.ts`; the one exception is `prisma/seed.ts`, which builds its own client on `DIRECT_URL` (`lib/db.ts` imports `server-only` and uses the pooled URL) |
+| Auth | Own code: bcrypt (the `bcryptjs` package, pure JavaScript) plus a signed httpOnly cookie (JWT, HS256) |
 | Validation | Zod schemas in `lib/validation`, shared by forms and route handlers |
 | Forms | React Hook Form with the Zod resolvers |
 | AI | Claude or Gemini API, called only from server code in `lib/ai` |

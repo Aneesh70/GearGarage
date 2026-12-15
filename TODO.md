@@ -44,7 +44,7 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 ### Design review
 - [x] Review designs for accessibility (labels, contrast, alt text) and responsiveness
 - [x] Write `PLAN.md` and `CLAUDE.md` (stack, folders, schema rules, coding rules)
-- [ ] Commit `PLAN.md` and `CLAUDE.md` before the first build prompt (only when the user asks)
+- [x] Commit `PLAN.md` and `CLAUDE.md` before the first build prompt (only when the user asks)
 
 ## Phase 1: Foundation and skeleton deployment
 
@@ -54,25 +54,25 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 - [x] Create folders: `app/`, `components/`, `lib/` (auth, fit, ai, validation), `prisma/`, `logs/`
 - [x] Build the layout shell: header, footer, theme, toast provider
 - [x] Deploy the skeleton to Vercel with environment variables; verify the public URL in a private window
-- [ ] Create the public GitHub repository and push
+- [x] Create the public GitHub repository and push
 
 ## Phase 2: Tier 1 MVP
 
 ### Data and seed
-- [ ] Full Prisma schema and migration
-- [ ] Re-runnable seed script: 10+ vehicles, 30+ products across covers, lights, mats and phone mounts (with fits and universal flags), demo shopper, demo admin, sample reviews
-- [ ] Verify every product image URL loads
+- [x] Full Prisma schema and migration
+- [x] Re-runnable seed script: 10+ vehicles, 30+ products across covers, lights, mats and phone mounts (with fits and universal flags), demo shopper, demo admin, sample reviews
+- [x] Verify every product image URL loads
 
 ### FR-1 Accounts and roles
-- [ ] Sign up (name, unique email, password of 6+ characters, bcrypt), log in, log out
-- [ ] Signed httpOnly cookie session with expiry; role read from `users.role`; new users always `user`
-- [ ] Generic wrong-password error; `next` redirect handling
-- [ ] Server helpers `requireUser` and `requireAdmin`
+- [x] Sign up (name, unique email, password of 6+ characters, bcrypt), log in, log out
+- [x] Signed httpOnly cookie session with expiry; role read from `users.role`; new users always `user`
+- [x] Generic wrong-password error; `next` redirect handling
+- [x] Server helpers `requireUser` and `requireAdmin`
 
 ### FR-2 Vehicle profile
-- [ ] Cascading type, brand, model and year dropdowns fed by `vehicles`
-- [ ] Save multiple vehicles and mark one active; show it in the header
-- [ ] "Add your vehicle to see parts that fit" prompt when none is saved
+- [x] Cascading type, brand, model and year dropdowns fed by `vehicles`
+- [x] Save multiple vehicles and mark one active; show it in the header
+- [x] "Add your vehicle to see parts that fit" prompt when none is saved
 
 ### FR-3 to FR-6 Catalogue
 - [ ] Product list (active products only) with pagination

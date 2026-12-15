@@ -59,7 +59,7 @@ Access: **P** public, **U** user (login), **A** admin. "Owner" means the query i
 | GET `/api/garage` | U | none | R `user_vehicles`, `vehicles` | Owner |
 | POST `/api/garage` | U | vehicleId | W `user_vehicles` | First vehicle becomes active; duplicate -> 409 |
 | PATCH `/api/garage/[vehicleId]` | U | `isActive: true` | W `user_vehicles` | Transaction: deactivate others, activate this one |
-| DELETE `/api/garage/[vehicleId]` | U | none | W `user_vehicles` | If the active one is removed, the most recent other becomes active |
+| DELETE `/api/garage/[vehicleId]` | U | none | W `user_vehicles` | If the active one is removed, the most recently added other (by `user_vehicles.created_at`) becomes active |
 | POST `/api/vehicle-choice` | P | vehicleId | none (sets `gg_vehicle` cookie) | For visitors on the homepage |
 
 ### Catalogue
