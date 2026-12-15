@@ -36,7 +36,7 @@ export function HeroVehicleForm({ isLoggedIn, activeLabel }: HeroVehicleFormProp
       }
       toast.success(`Showing parts for ${label}`)
       setChanging(false)
-      router.refresh()
+      router.push("/products?fit=1")
     } catch {
       return "Could not reach the server. Check your connection and try again."
     }

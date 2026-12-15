@@ -47,6 +47,12 @@ export async function Header() {
 
         <nav aria-label="Main" className="ml-auto flex items-center gap-1 sm:gap-2">
           <Link
+            href="/products"
+            className="hidden min-h-11 items-center rounded-md px-3 text-sm text-muted-foreground hover:text-foreground md:inline-flex"
+          >
+            Products
+          </Link>
+          <Link
             href="/bundles"
             className="hidden min-h-11 items-center rounded-md px-3 text-sm text-muted-foreground hover:text-foreground md:inline-flex"
           >

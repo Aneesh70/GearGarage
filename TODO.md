@@ -75,8 +75,8 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 - [x] "Add your vehicle to see parts that fit" prompt when none is saved
 
 ### FR-3 to FR-6 Catalogue
-- [ ] Product list (active products only) with pagination
-- [ ] Keyword search, category, price range, sorting and "Fits my vehicle only"; filters kept in the URL; friendly empty state
+- [x] Product list (active products only) with pagination
+- [x] Keyword search, category, price range, sorting and "Fits my vehicle only"; filters kept in the URL; friendly empty state
 - [ ] Fit logic in `lib/fit`; "Fits your vehicle" tag on cards and product page; "does not fit" notice
 - [ ] Product page: image, Rs price format, stock status, compatible vehicles, quantity capped at stock
 

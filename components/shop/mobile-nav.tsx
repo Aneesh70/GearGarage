@@ -23,13 +23,15 @@ type MobileNavProps = {
 function menuLinks(user: MobileNavProps["user"]) {
   if (!user) {
     return [
+      { href: "/products", label: "Products" },
       { href: "/bundles", label: "Bundles" },
       { href: "/login", label: "Log in" },
       { href: "/signup", label: "Sign up" },
     ]
   }
   return [
-    { href: "/bundles", label: "Bundles" },
+    { href: "/products", label: "Products" },
+      { href: "/bundles", label: "Bundles" },
     { href: "/garage", label: "My Garage" },
     { href: "/orders", label: "Orders" },
     { href: "/wishlist", label: "Wishlist" },
