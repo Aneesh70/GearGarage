@@ -91,7 +91,7 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 - [x] Confirmation page showing the order ID
 
 ### FR-9 Orders
-- [ ] Order history and order detail; every query filtered by user ID; another user's order ID returns Not found
+- [x] Order history and order detail; every query filtered by user ID; another user's order ID returns Not found
 
 ### FR-10 Admin
 - [ ] Admin layout guarded on the server

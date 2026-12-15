@@ -105,3 +105,69 @@ export async function getOrderForUser(userId: number, orderId: number) {
     select: { id: true, total: true, status: true, installDate: true, createdAt: true },
   })
 }
+
+// Show the latest orders only; a demo shopper has a handful.
+export const ORDERS_LIST_LIMIT = 50
+
+export type OrderListItem = {
+  id: number
+  createdAt: Date
+  total: number
+  status: "placed" | "shipped" | "delivered"
+  itemCount: number
+}
+
+// Every order query is limited to the logged-in user (docs/design/05, section 4).
+export async function listOrders(userId: number): Promise<OrderListItem[]> {
+  const rows = await db.order.findMany({
+    where: { userId },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: ORDERS_LIST_LIMIT,
+    select: {
+      id: true,
+      createdAt: true,
+      total: true,
+      status: true,
+      items: { select: { quantity: true } },
+    },
+  })
+  return rows.map(({ items, ...order }) => ({
+    ...order,
+    itemCount: items.reduce((sum, item) => sum + item.quantity, 0),
+  }))
+}
+
+// One order with its items. Another user's order and a missing order both return null, so the
+// page and the API answer them identically (T-8). Prices are the ones paid, never today's prices.
+export async function getOrderDetail(userId: number, orderId: number) {
+  const order = await db.order.findFirst({
+    where: { id: orderId, userId },
+    select: {
+      id: true,
+      createdAt: true,
+      status: true,
+      subtotal: true,
+      installationFee: true,
+      installDate: true,
+      discount: true,
+      total: true,
+      name: true,
+      phone: true,
+      address: true,
+      city: true,
+      pincode: true,
+      paymentRef: true,
+      items: {
+        orderBy: { id: "asc" },
+        select: {
+          quantity: true,
+          priceAtPurchase: true,
+          product: { select: { id: true, name: true, imageUrl: true, isActive: true } },
+        },
+      },
+    },
+  })
+  return order
+}
+
+export type OrderDetail = NonNullable<Awaited<ReturnType<typeof getOrderDetail>>>
