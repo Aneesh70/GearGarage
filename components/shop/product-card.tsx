@@ -1,5 +1,6 @@
 import { Check } from "lucide-react"
 import Image from "next/image"
+import { isExternalImage } from "@/lib/image"
 import Link from "next/link"
 
 import { formatRupees } from "@/lib/format"
@@ -20,6 +21,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         <div className="relative aspect-[4/3] bg-surface-raised">
           <Image
             src={product.imageUrl}
+            unoptimized={isExternalImage(product.imageUrl)}
             alt={`${product.name} (${category})`}
             fill
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"

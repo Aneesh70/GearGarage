@@ -139,35 +139,33 @@ export async function listOrders(userId: number): Promise<OrderListItem[]> {
 
 // One order with its items. Another user's order and a missing order both return null, so the
 // page and the API answer them identically (T-8). Prices are the ones paid, never today's prices.
-export async function getOrderDetail(userId: number, orderId: number) {
-  const order = await db.order.findFirst({
-    where: { id: orderId, userId },
+export const ORDER_DETAIL_SELECT = {
+  id: true,
+  createdAt: true,
+  status: true,
+  subtotal: true,
+  installationFee: true,
+  installDate: true,
+  discount: true,
+  total: true,
+  name: true,
+  phone: true,
+  address: true,
+  city: true,
+  pincode: true,
+  paymentRef: true,
+  items: {
+    orderBy: { id: "asc" },
     select: {
-      id: true,
-      createdAt: true,
-      status: true,
-      subtotal: true,
-      installationFee: true,
-      installDate: true,
-      discount: true,
-      total: true,
-      name: true,
-      phone: true,
-      address: true,
-      city: true,
-      pincode: true,
-      paymentRef: true,
-      items: {
-        orderBy: { id: "asc" },
-        select: {
-          quantity: true,
-          priceAtPurchase: true,
-          product: { select: { id: true, name: true, imageUrl: true, isActive: true } },
-        },
-      },
+      quantity: true,
+      priceAtPurchase: true,
+      product: { select: { id: true, name: true, imageUrl: true, isActive: true } },
     },
-  })
-  return order
+  },
+} as const
+
+export async function getOrderDetail(userId: number, orderId: number) {
+  return db.order.findFirst({ where: { id: orderId, userId }, select: ORDER_DETAIL_SELECT })
 }
 
 export type OrderDetail = NonNullable<Awaited<ReturnType<typeof getOrderDetail>>>

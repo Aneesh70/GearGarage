@@ -1,6 +1,7 @@
 import { AlertTriangle, Check } from "lucide-react"
 import type { Metadata } from "next"
 import Image from "next/image"
+import { isExternalImage } from "@/lib/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { cache } from "react"
@@ -64,6 +65,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
         <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-surface-raised">
           <Image
             src={product.imageUrl}
+            unoptimized={isExternalImage(product.imageUrl)}
             alt={`${product.name} (${category})`}
             fill
             priority

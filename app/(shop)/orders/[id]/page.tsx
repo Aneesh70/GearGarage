@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Image from "next/image"
+import { isExternalImage } from "@/lib/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { cache } from "react"
@@ -60,7 +61,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
           {order.items.map((item) => (
             <li key={item.product.id} className="flex items-center gap-3 p-3">
               <span className="relative size-14 shrink-0 overflow-hidden rounded bg-surface-raised">
-                <Image src={item.product.imageUrl} alt="" fill sizes="56px" className="object-cover" />
+                <Image src={item.product.imageUrl} unoptimized={isExternalImage(item.product.imageUrl)} alt="" fill sizes="56px" className="object-cover" />
               </span>
               <span className="min-w-0 flex-1">
                 {item.product.isActive ? (

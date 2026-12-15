@@ -2,6 +2,7 @@
 
 import { AlertTriangle, Minus, Plus } from "lucide-react"
 import Image from "next/image"
+import { isExternalImage } from "@/lib/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
@@ -50,7 +51,7 @@ export function CartLine({ line, vehicleLabel }: CartLineProps) {
   return (
     <li className="flex gap-4 rounded-lg border border-border bg-surface p-3 sm:p-4">
       <Link href={`/products/${line.productId}`} className="relative block h-24 w-28 shrink-0 overflow-hidden rounded-md bg-surface-raised">
-        <Image src={line.imageUrl} alt={`${line.name} (${category})`} fill sizes="112px" className="object-cover" />
+        <Image src={line.imageUrl} unoptimized={isExternalImage(line.imageUrl)} alt={`${line.name} (${category})`} fill sizes="112px" className="object-cover" />
       </Link>
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">

@@ -94,10 +94,10 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 - [x] Order history and order detail; every query filtered by user ID; another user's order ID returns Not found
 
 ### FR-10 Admin
-- [ ] Admin layout guarded on the server
-- [ ] Products: add, edit, hide or delete (hide if it has orders), fit multi-select, validation (price above 0, stock 0 or more)
-- [ ] Vehicles: add brand, model and year
-- [ ] Orders: list all and change status (Placed, Shipped, Delivered)
+- [x] Admin layout guarded on the server
+- [x] Products: add, edit, hide or delete (hide if it has orders), fit multi-select, validation (price above 0, stock 0 or more)
+- [x] Vehicles: add brand, model and year
+- [x] Orders: list all and change status (Placed, Shipped, Delivered)
 
 ### Gate 1: MVP acceptance
 - [ ] Core acceptance checks T-1 to T-4 pass on the live URL

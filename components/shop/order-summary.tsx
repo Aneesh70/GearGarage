@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { isExternalImage } from "@/lib/image"
 
 import type { Cart } from "@/lib/cart"
 import { formatRupees } from "@/lib/format"
@@ -14,7 +15,7 @@ export function OrderSummary({ cart }: { cart: Cart }) {
         {cart.lines.map((line) => (
           <li key={line.productId} className="flex items-center gap-3">
             <span className="relative size-10 shrink-0 overflow-hidden rounded bg-surface-raised">
-              <Image src={line.imageUrl} alt="" fill sizes="40px" className="object-cover" />
+              <Image src={line.imageUrl} unoptimized={isExternalImage(line.imageUrl)} alt="" fill sizes="40px" className="object-cover" />
             </span>
             <span className="min-w-0 flex-1 truncate">
               {line.name} <span className="text-muted-foreground">x{line.quantity}</span>
