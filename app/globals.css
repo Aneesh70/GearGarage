@@ -1,0 +1,127 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* GearGarage is dark only. The <html> element carries class="dark" so shadcn dark: variants apply. */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  /* GearGarage tokens (docs/design/01-brand-and-theme.md) */
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-brand: var(--primary);
+  --color-brand-hover: var(--brand-hover);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --background: #0e0f11;
+  --foreground: #f4f5f6;
+  --surface: #17191c;
+  --surface-raised: #1f2226;
+  --card: #17191c;
+  --card-foreground: #f4f5f6;
+  --popover: #1f2226;
+  --popover-foreground: #f4f5f6;
+
+  /* Brand accent (racing orange): primary buttons, links, active states */
+  --primary: #ff6a00;
+  --primary-foreground: #0e0f11;
+  --brand-hover: #ff8533;
+
+  /* Neutral roles. shadcn "accent" is the hover surface, not the brand accent. */
+  --secondary: #1f2226;
+  --secondary-foreground: #f4f5f6;
+  --muted: #1f2226;
+  --muted-foreground: #a3a9b1;
+  --accent: #1f2226;
+  --accent-foreground: #f4f5f6;
+
+  /* Lines and focus */
+  --border: #2c3036; /* decorative dividers and card outlines only */
+  --input: #6b717a; /* control borders, 3:1 minimum */
+  --ring: #ff8533;
+
+  /* Status colours: used only for status */
+  --success: #2fbf71;
+  --warning: #f5b83d;
+  --destructive: #f87171;
+
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  /* Type scale (01-brand-and-theme.md section 3) */
+  h1 {
+    @apply text-2xl leading-8 font-bold tracking-tight md:text-3xl md:leading-[2.375rem];
+  }
+  h2 {
+    @apply text-[1.375rem] leading-[1.875rem] font-semibold;
+  }
+  h3 {
+    @apply text-lg leading-[1.625rem] font-semibold;
+  }
+
+  /* Visible keyboard focus on every interactive element */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* Prices and counts use tabular numbers */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

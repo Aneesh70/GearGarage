@@ -1,0 +1,276 @@
+// GearGarage database schema. Design: docs/design/04-data-model.md
+// Prisma 7: the connection URLs live in prisma.config.ts (CLI) and lib/db.ts (app), not here.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  user
+  admin
+}
+
+enum VehicleType {
+  car
+  bike
+}
+
+enum Category {
+  covers
+  lights
+  mats
+  phone_mounts
+}
+
+enum OrderStatus {
+  placed
+  shipped
+  delivered
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role     @default(user)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  vehicles       UserVehicle[]
+  cartItems      CartItem[]
+  cartBundles    CartBundle[]
+  orders         Order[]
+  reviews        Review[]
+  wishlistItems  WishlistItem[]
+  notifyRequests NotifyRequest[]
+
+  @@map("users")
+}
+
+model Vehicle {
+  id    Int         @id @default(autoincrement())
+  type  VehicleType
+  brand String
+  model String
+  year  Int
+
+  userVehicles UserVehicle[]
+  productFits  ProductFit[]
+
+  @@unique([type, brand, model, year])
+  @@index([type, brand, model])
+  @@map("vehicles")
+}
+
+model UserVehicle {
+  userId    Int     @map("user_id")
+  vehicleId Int     @map("vehicle_id")
+  isActive  Boolean @default(false) @map("is_active")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+
+  @@id([userId, vehicleId])
+  @@map("user_vehicles")
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  name        String
+  category    Category
+  price       Int // whole rupees
+  stock       Int
+  imageUrl    String   @map("image_url")
+  description String
+  isUniversal Boolean  @default(false) @map("is_universal")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  fits           ProductFit[]
+  cartItems      CartItem[]
+  orderItems     OrderItem[]
+  reviews        Review[]
+  summary        ReviewSummary?
+  bundleItems    BundleItem[]
+  wishlistItems  WishlistItem[]
+  notifyRequests NotifyRequest[]
+
+  @@index([category, isActive])
+  @@index([createdAt])
+  @@map("products")
+}
+
+model ProductFit {
+  productId Int @map("product_id")
+  vehicleId Int @map("vehicle_id")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@id([productId, vehicleId])
+  @@index([vehicleId])
+  @@map("product_fits")
+}
+
+model CartItem {
+  id        Int @id @default(autoincrement())
+  userId    Int @map("user_id")
+  productId Int @map("product_id")
+  quantity  Int
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@map("cart_items")
+}
+
+// Remembers which bundles were added so checkout can apply the bundle saving.
+model CartBundle {
+  userId   Int @map("user_id")
+  bundleId Int @map("bundle_id")
+  quantity Int @default(1)
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bundle Bundle @relation(fields: [bundleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, bundleId])
+  @@map("cart_bundles")
+}
+
+model Order {
+  id              Int         @id @default(autoincrement())
+  userId          Int         @map("user_id")
+  subtotal        Int
+  installationFee Int         @default(0) @map("installation_fee")
+  discount        Int         @default(0)
+  total           Int
+  status          OrderStatus @default(placed)
+  name            String
+  phone           String
+  address         String
+  city            String
+  pincode         String
+  paymentRef      String      @map("payment_ref")
+  installDate     DateTime?   @map("install_date") @db.Date
+  couponId        Int?        @map("coupon_id")
+  createdAt       DateTime    @default(now()) @map("created_at")
+
+  user   User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  coupon Coupon?     @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  items  OrderItem[]
+
+  @@index([userId, createdAt])
+  @@index([status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id              Int @id @default(autoincrement())
+  orderId         Int @map("order_id")
+  productId       Int @map("product_id")
+  quantity        Int
+  priceAtPurchase Int @map("price_at_purchase")
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  productId Int      @map("product_id")
+  userId    Int      @map("user_id")
+  rating    Int
+  text      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, userId])
+  @@index([productId, createdAt])
+  @@map("reviews")
+}
+
+model ReviewSummary {
+  productId               Int      @id @map("product_id")
+  summary                 String
+  tags                    String[]
+  reviewCountAtGeneration Int      @map("review_count_at_generation")
+  updatedAt               DateTime @updatedAt @map("updated_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("review_summaries")
+}
+
+model Bundle {
+  id          Int     @id @default(autoincrement())
+  name        String
+  bundlePrice Int     @map("bundle_price")
+  isActive    Boolean @default(true) @map("is_active")
+
+  items       BundleItem[]
+  cartBundles CartBundle[]
+
+  @@map("bundles")
+}
+
+model BundleItem {
+  bundleId  Int @map("bundle_id")
+  productId Int @map("product_id")
+  quantity  Int @default(1)
+
+  bundle  Bundle  @relation(fields: [bundleId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@id([bundleId, productId])
+  @@map("bundle_items")
+}
+
+// Enhancement tables (O-7)
+model Coupon {
+  id            Int      @id @default(autoincrement())
+  code          String   @unique
+  percentOff    Int?     @map("percent_off")
+  amountOff     Int?     @map("amount_off")
+  minOrder      Int      @default(0) @map("min_order")
+  expiresAt     DateTime @map("expires_at")
+  oneUsePerUser Boolean  @default(true) @map("one_use_per_user")
+
+  orders Order[]
+
+  @@map("coupons")
+}
+
+model WishlistItem {
+  userId    Int @map("user_id")
+  productId Int @map("product_id")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([userId, productId])
+  @@map("wishlist_items")
+}
+
+model NotifyRequest {
+  userId    Int @map("user_id")
+  productId Int @map("product_id")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([userId, productId])
+  @@map("notify_requests")
+}

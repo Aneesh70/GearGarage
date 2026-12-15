@@ -1,0 +1,110 @@
+# PLAN.md
+
+Build plan for GearGarage, in order. Each step is one Claude Code prompt: build it, test it, then stop for approval. Read `CLAUDE.md` first; design files are in `docs/design/`.
+
+Phase 0 (design) is complete when this file and `CLAUDE.md` are committed. Phases 1 to 7 follow.
+
+## How to use this plan
+
+- Give Claude Code one step at a time, using the "Prompt" column as the request.
+- After each step: run the checks, update `AUDIT_LOG.md`, tick `TODO.md` after your approval, commit, redeploy (from Phase 1 on) and test the live URL in a private window.
+- Do not start Phase 3 until the Gate 1 checks pass on the live URL. Do not start Phase 4 until Phase 3 is done.
+
+## Phase 1: Foundation and skeleton deployment
+
+| Step | Prompt | Reads | Done when | Commit message |
+| --- | --- | --- | --- | --- |
+| 1.1 | Create the Next.js (App Router, TypeScript strict), Tailwind and shadcn/ui project in this folder without touching the docs. Add `.gitignore` (with `.env`), `.env.example`, scripts from `CLAUDE.md`, ESLint and typecheck. | CLAUDE.md | `npm run dev`, `lint`, `typecheck`, `build` work | Scaffold Next.js project |
+| 1.2 | Add the theme tokens, Inter font, `lang`, skip link, header, footer, toast provider, 404, 403 and error pages as in the brand and wireframe files. Header shows placeholder items only. | 01, 03 | Shell renders at 375 px and desktop; contrast tokens match `01` | Add layout shell and theme |
+| 1.3 | Add Prisma with the schema from `04`, the first migration with the raw-SQL constraints, and the single Prisma client in `lib/db.ts`. Connect to Supabase using `DATABASE_URL` and `DIRECT_URL`. | 04 | Migration applies; tables visible in the Supabase viewer; CHECK constraints reject bad rows | Add database schema and migration |
+| 1.4 | Deploy the skeleton to Vercel with environment variables set in the dashboard. | CLAUDE.md | Public URL opens in a private window without a passcode | Deploy skeleton |
+| 1.5 | Create the public GitHub repository and push (only when told). Confirm no secrets are tracked. | CLAUDE.md | Repo public; secret search clean | Initial push |
+
+Phase notes:
+- 1.1 to 1.3 done. Decisions: `git init` inside the project folder; Next.js 16 with `cacheComponents` and `partialPrefetching` off; Prisma 7 (connection URLs live in `prisma.config.ts` and `lib/db.ts`, not the schema); `DATABASE_URL` is the Supabase transaction pooler and `DIRECT_URL` the session pooler (the direct host is IPv6-only on the free plan); Supabase region eu-west-1.
+- What the AI did: scaffolded the app and shell, wrote the schema, migration and database client, tested the CHECK constraints on a local Docker database and on Supabase. The user created the Supabase project and reset the database password themselves; no account credentials were shared.
+
+## Phase 2: Tier 1 MVP
+
+| Step | Prompt | Reads | Done when (checks) | Commit message |
+| --- | --- | --- | --- | --- |
+| 2.1 | Collect and add product images under `public/products/`, add `docs/image-credits.md`, write `prisma/seed.ts` per the seed plan (vehicles, 33 products with fits, bundles, users, orders, reviews, coupons, cached summaries) with the 8 self-checks and the production guard. | 06, 04 | `npm run seed` runs twice with the same result; all images resolve | Add seed data and images |
+| 2.2 | Build accounts: signup, login, logout, session cookie, guards, `next` handling, origin check, rate limit. | 05 s2, 03 s11 | T-10; wrong password shows the generic error; logout clears the cookie | Add authentication |
+| 2.3 | Build the vehicle chooser (home hero and garage page), garage routes, `gg_vehicle` cookie merge, header chip and switcher. | 02, 03 s1, s2, s10, 05 | Dropdowns cascade from the database; active vehicle shows in the header | Add garage and vehicle chooser |
+| 2.4 | Build `lib/fit.ts` with Vitest tests, then the catalogue page with search, category, price, sort, "Fits my vehicle only", URL-kept filters, pagination, product cards, empty and loading states. | 05 s7, 03 s3 | T-1, T-2; Mats + under Rs 1,500 + fits my vehicle returns only matches | Add catalogue and fit logic |
+| 2.5 | Build the product page: image, price, stock states, compatible vehicles, fit tag or "does not fit" notice, quantity capped at stock. | 03 s4, 01 | FR-6 visible on a fitting and a non-fitting product | Add product page |
+| 2.6 | Build the cart: routes, page, quantity rules, header count, logged-out redirect and return, fit warnings. | 03 s6, 05 | T-6, T-9; cart survives logout | Add cart |
+| 2.7 | Build `lib/pricing.ts` with Vitest tests and checkout: address validation, fake payment UI, the single transaction, confirmation page. Installation and bundles are added later; leave their hooks. | 05 s6, 03 s7, s8 | T-3, T-5; a failed stock check saves nothing | Add checkout and orders |
+| 2.8 | Build order history and detail with owner-only queries. | 03 s9, 05 | T-8 | Add order history |
+| 2.9 | Build the admin area: guard, product list and form with fit multi-select and helpers, vehicles, orders with status change. | 03 s12, 05 admin | T-4, T-7, T-11 | Add admin panel |
+| 2.10 | Gate 1: run T-1 to T-11 on the live URL; fix failures; run the secret search. | PRD s11 | Core acceptance checks T-1 to T-4 pass live | Gate 1 fixes |
+
+Phase notes:
+
+## Phase 3: Tier 2 stretch features (after Gate 1)
+
+| Step | Prompt | Reads | Done when | Commit message |
+| --- | --- | --- | --- | --- |
+| 3.1 | S-1: audit every admin page and API, private pages, `next` redirects; add tests by hand. | 02, 05 | T-7, T-8, T-9 | Audit access control |
+| 3.2 | S-2: AI fit checker (`lib/ai`, `/api/ai/fit-check`, product page box, fallback, server override). | 05 s9 | T-13; "Will this fit a 2022 Swift?" answers correctly | Add AI fit checker |
+| 3.3 | S-3: reviews, rating summary, buyer check, AI summary at 3 or more reviews, labelled and cached. | 05 s8, s9 | T-12; third review creates the summary, fourth updates it | Add reviews and AI summary |
+| 3.4 | S-4: installation option and date picker at checkout, fee line, saved date, shown in order details; compute "today" in `Asia/Kolkata`. | 05 s6, 03 s7 | Total rises by Rs 299; date saved | Add installation booking |
+| 3.5 | S-5: admin bundles, bundles page, add to cart with `cart_bundles`, saving applied in checkout. | 04 s8, 05 | Admin creates bundle; saving shown; items added | Add bundles |
+| 3.6 | S-6: Use my location with the geocode proxy and denial handling. | 05 s10 | T-14; allow fills city and pincode | Add use my location |
+
+Phase notes:
+
+## Phase 4: Tier 3 enhancements (in this order, after Phase 3)
+
+| Step | Enhancement | Done when |
+| --- | --- | --- |
+| 4.1 | O-1 Multi-vehicle garage and header switcher (verify and polish) | Switching the active vehicle changes tags and filters |
+| 4.2 | O-2 Vehicle-first homepage hero (polish) | Visitor choice persists through signup |
+| 4.3 | O-3 Fit warning in cart and checkout | Non-fitting line shows the warning |
+| 4.4 | O-4 Low-stock and out-of-stock states, Notify me | Add to cart disabled at zero stock |
+| 4.5 | O-5 Admin dashboard | Revenue, orders, top 5 and low-stock list correct against the seed |
+| 4.6 | O-6 AI description writer in the admin form | Draft appears; failure message works |
+| 4.7 | O-7 Coupons and wishlist | Expiry, minimum order and one-use rules enforced |
+| 4.8 | O-8 AI shopping assistant (only if time remains) | Replies use only real products |
+
+Phase notes:
+
+## Phase 5: Quality
+
+| Step | Prompt | Done when |
+| --- | --- | --- |
+| 5.1 | Review loading, empty and error states, toasts, 404, 403 and error pages. | All states in `03` exist |
+| 5.2 | Responsive pass at 320, 375, 768 and desktop; accessibility pass against the rules in `CLAUDE.md`. | No horizontal scroll; keyboard-only run through shop and checkout works |
+| 5.3 | Run the full test plan T-1 to T-14 on the live URL in a private window and record Pass or Fail. | Results table complete |
+| 5.4 | Fix failures; redeploy; repeat failed checks. | All pass |
+
+## Phase 6: Release
+
+| Step | Prompt | Done when |
+| --- | --- | --- |
+| 6.1 | Write `README.md`: live URL, stack, database, extras beyond the minimum, demo logins, ER diagram, test list with results. | README matches the release checklist in PRD section 13 |
+| 6.2 | Export all session logs with `/export` into `logs/` and remove keys and passwords. | Logs present and clean |
+| 6.3 | Secret scan of the repository, its history and `logs/`. | No matches |
+| 6.4 | Re-run the seed on the live database; rotate or remove the demo admin login after the demo. | Demo data reset |
+| 6.5 | Confirm public URL, public repo, `CLAUDE.md`, `PLAN.md`, `logs/`. | Checklist complete |
+
+## Phase 7: Demo preparation
+
+| Step | Task |
+| --- | --- |
+| 7.1 | Rehearse the demo walkthrough in PRD section 13 |
+| 7.2 | Pick one prompt that worked and one that failed, with the fix |
+| 7.3 | Prepare the live URL (private window), shopper and admin logins, database viewer, repository, hosting dashboard |
+| 7.4 | Test screen sharing |
+| 7.5 | Be able to name every table and which one changes on each action (see `04` section 5) |
+
+## Risks to watch while building
+
+| Risk | Response |
+| --- | --- |
+| Deployment or database failure late | Deploy in step 1.4 and redeploy after every phase |
+| AI quota or key trouble | Cached summaries are seeded; friendly fallbacks; second provider key ready |
+| Stretch work eats core time | Gate 1 before Phase 3 |
+| Secret leak | `.gitignore` from the first commit; search before every push |
+| Broken images | The seed checks every image |
+| Cannot explain AI-written code | One-line explanation per table and per server action, kept in the phase notes |
