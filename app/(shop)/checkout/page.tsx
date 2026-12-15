@@ -1,0 +1,74 @@
+import type { Metadata } from "next"
+import Link from "next/link"
+
+import { CheckoutForm } from "@/components/shop/checkout-form"
+import { OrderSummary } from "@/components/shop/order-summary"
+import { buttonVariants } from "@/components/ui/button"
+import { requireUser } from "@/lib/auth/guards"
+import { getCart } from "@/lib/cart"
+import { formatRupees } from "@/lib/format"
+import { orderTotal } from "@/lib/pricing"
+import { cn } from "@/lib/utils"
+import { getActiveVehicle } from "@/lib/vehicles"
+
+export const metadata: Metadata = { title: "Checkout" }
+
+export default async function CheckoutPage() {
+  const user = await requireUser("/checkout")
+  const vehicle = await getActiveVehicle()
+  const cart = await getCart(user.id, vehicle?.id ?? null)
+
+  if (cart.lines.length === 0) {
+    return (
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col items-start gap-4 px-4 py-8 sm:px-6 lg:px-8">
+        <h1 className="text-2xl font-semibold">Checkout</h1>
+        <p className="text-lg text-muted-foreground">Your cart is empty.</p>
+        <Link href="/products" className={cn(buttonVariants(), "h-11")}>
+          Browse parts
+        </Link>
+      </div>
+    )
+  }
+
+  const blocked = cart.lines.some((line) => !line.available)
+  const total = formatRupees(orderTotal({ subtotal: cart.subtotal }))
+
+  return (
+    <div className="mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
+      <h1 className="mb-4 text-2xl font-semibold">Checkout</h1>
+      <p className="mb-6 rounded-lg border border-border bg-surface px-3 py-2 text-sm">
+        Demo payment. No real money is charged.
+      </p>
+
+      {blocked && (
+        <p role="alert" className="mb-6 rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
+          Some items in your cart are no longer available.{" "}
+          <Link href="/cart" className="underline">
+            Update cart
+          </Link>{" "}
+          to continue.
+        </p>
+      )}
+
+      <details className="mb-6 rounded-lg border border-border bg-surface md:hidden">
+        <summary className="flex min-h-11 cursor-pointer items-center justify-between px-4 py-2 font-medium">
+          <span>Order summary</span>
+          <span className="tabular">{total}</span>
+        </summary>
+        <div className="border-t border-border p-4">
+          <OrderSummary cart={cart} />
+        </div>
+      </details>
+
+      <div className="grid gap-8 md:grid-cols-[1fr_20rem] lg:grid-cols-[1fr_24rem]">
+        <CheckoutForm total={total} blocked={blocked} />
+        <aside aria-labelledby="summary-heading" className="hidden h-fit rounded-lg border border-border bg-surface p-4 md:block">
+          <h2 id="summary-heading" className="mb-4">
+            Order summary
+          </h2>
+          <OrderSummary cart={cart} />
+        </aside>
+      </div>
+    </div>
+  )
+}

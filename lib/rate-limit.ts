@@ -6,6 +6,7 @@ const WINDOW_MS = 60_000
 export const LOGIN_LIMIT = 10
 export const SIGNUP_LIMIT = 5
 export const VEHICLE_CHOICE_LIMIT = 30
+export const CHECKOUT_LIMIT = 10
 
 const hits = new Map<string, number[]>()
 

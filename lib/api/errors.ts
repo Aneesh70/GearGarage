@@ -27,16 +27,19 @@ export class ApiError extends Error {
   readonly code: ApiErrorCode
   readonly fields?: Record<string, string>
   readonly headers?: Record<string, string>
+  // Extra structured information for the browser, for example which items are short on stock.
+  readonly details?: unknown
 
   constructor(
     code: ApiErrorCode,
     message: string,
-    options: { fields?: Record<string, string>; headers?: Record<string, string> } = {},
+    options: { fields?: Record<string, string>; headers?: Record<string, string>; details?: unknown } = {},
   ) {
     super(message)
     this.code = code
     this.fields = options.fields
     this.headers = options.headers
+    this.details = options.details
   }
 }
 
@@ -67,7 +70,14 @@ export function handle<Args extends unknown[]>(
     } catch (error) {
       if (error instanceof ApiError) {
         return NextResponse.json(
-          { error: { code: error.code, message: error.message, ...(error.fields && { fields: error.fields }) } },
+          {
+            error: {
+              code: error.code,
+              message: error.message,
+              ...(error.fields && { fields: error.fields }),
+              ...(error.details !== undefined && { details: error.details }),
+            },
+          },
           { status: STATUS[error.code], headers: error.headers },
         )
       }

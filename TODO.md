@@ -85,10 +85,10 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 - [x] Header cart count and live subtotal; logged-out Add to cart redirects to login and returns to the product
 
 ### FR-8 Checkout
-- [ ] Address form with server validation (name, 10-digit phone, address, city, 6-digit pincode)
-- [ ] Fake card/UPI payment with processing state and `payment_ref`
-- [ ] Single transaction: confirm cart is not empty, re-read price and stock, create order and items with `price_at_purchase`, reduce stock, clear cart; roll back and name the failing item on error
-- [ ] Confirmation page showing the order ID
+- [x] Address form with server validation (name, 10-digit phone, address, city, 6-digit pincode)
+- [x] Fake card/UPI payment with processing state and `payment_ref`
+- [x] Single transaction: confirm cart is not empty, re-read price and stock, create order and items with `price_at_purchase`, reduce stock, clear cart; roll back and name the failing item on error
+- [x] Confirmation page showing the order ID
 
 ### FR-9 Orders
 - [ ] Order history and order detail; every query filtered by user ID; another user's order ID returns Not found
