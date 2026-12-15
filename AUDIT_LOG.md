@@ -205,3 +205,4 @@ Append-only record of every decision and every file change made by Claude Code i
 | A-188 | 2026-12-16 | Edit | `.env.example`, `.gitignore` | Gate 1 fix: `.env.example` was untracked (covered by `.env*`) and its `AI_API_KEY` line held a value. Emptied every value (names only, per CLAUDE.md) and added `!.env.example` to `.gitignore` so the file is tracked. `.env` stays ignored. |
 | A-189 | 2026-12-16 | Create | `docs/gate-1-results.md`; edit `PLAN.md` | Results table T-1 to T-11 with evidence and the secret-search summary (reused in the README later); phase note for 2.10. |
 | A-190 | 2026-12-16 | Edit | `TODO.md` | User approved Gate 1: ticked the three Gate 1 boxes (T-1 to T-4 live, T-5 to T-11, secret scan, commit and push). |
+| A-191 | 2026-12-16 | Run | Git commit and push to GitHub `main` for step 2.10 | User approved. Secret scan of the six files found nothing; `.env.example` has names only. This row was added after the push and is committed separately. |
