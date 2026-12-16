@@ -304,20 +304,20 @@ These checks run on the live URL in a private window and are copied into the REA
 
 | ID | Check | Expected | Result |
 | --- | --- | --- | --- |
-| T-1 | Save a Swift, filter to fitting parts | Only fitting parts are listed, each with the fit tag | Not run |
-| T-2 | Open a part that does not fit the saved vehicle | No "Fits your vehicle" tag | Not run |
-| T-3 | Place an order, then check the product's stock in the database | Stock is lower by the quantity ordered | Not run |
-| T-4 | Admin adds a product with fits | It appears in the store with the right tag | Not run |
-| T-5 | Checkout with an empty cart | Blocked with a message | Not run |
-| T-6 | Set cart quantity above stock | Blocked or capped at stock | Not run |
-| T-7 | Shopper opens `/admin` and calls an admin API directly | Redirect or 403 | Not run |
-| T-8 | Change the order ID in the URL to another user's order | Not found | Not run |
-| T-9 | Logged-out visitor opens `/cart` or clicks Add to cart | Sent to the login page, then returned | Not run |
-| T-10 | Sign up with an existing email | Rejected with a clear message | Not run |
-| T-11 | Admin form with a negative price or negative stock | Rejected by the server | Not run |
-| T-12 | Non-buyer posts a review | Blocked | Not run |
-| T-13 | AI call fails (key removed in a test) | Friendly fallback, page still works | Not run |
-| T-14 | Deny browser location permission | Message shown, address form still editable | Not run |
+| T-1 | Save a Swift, filter to fitting parts | Only fitting parts are listed, each with the fit tag | Pass (16 Dec 2026): 12 cards shown, matching the 12 parts that fit in the database, each tagged |
+| T-2 | Open a part that does not fit the saved vehicle | No "Fits your vehicle" tag | Pass (16 Dec 2026): SUV cover on a saved Swift has no tag and says it does not fit |
+| T-3 | Place an order, then check the product's stock in the database | Stock is lower by the quantity ordered | Pass (16 Dec 2026): ordered 2, stock went from 25 to 23 |
+| T-4 | Admin adds a product with fits | It appears in the store with the right tag | Pass (16 Dec 2026): new product with a Swift fit listed with the tag, in the list and on its page |
+| T-5 | Checkout with an empty cart | Blocked with a message | Pass (16 Dec 2026): "Your cart is empty", no Pay button; checkout API answers 409 |
+| T-6 | Set cart quantity above stock | Blocked or capped at stock | Pass (16 Dec 2026): asked for 99 and then 10 with stock 3; cart stays at 3 |
+| T-7 | Shopper opens `/admin` and calls an admin API directly | Redirect or 403 | Pass (16 Dec 2026): shopper gets 403 on admin pages and APIs; logged out API gets 401 |
+| T-8 | Change the order ID in the URL to another user's order | Not found | Pass (16 Dec 2026): another user's order gives page and API 404 |
+| T-9 | Logged-out visitor opens `/cart` or clicks Add to cart | Sent to the login page, then returned | Pass (16 Dec 2026): both actions go to login and return to the same page |
+| T-10 | Sign up with an existing email | Rejected with a clear message | Pass (16 Dec 2026): "this email already exists"; no account added |
+| T-11 | Admin form with a negative price or negative stock | Rejected by the server | Pass (16 Dec 2026): form shows both errors; server answers 422; nothing changed |
+| T-12 | Non-buyer posts a review | Blocked | Pass (16 Dec 2026): no review button; API answers 403; no review added |
+| T-13 | AI call fails (key removed in a test) | Friendly fallback, page still works | Pass (16 Dec 2026): with a blank key on a temporary deploy, fallback shown and page usable |
+| T-14 | Deny browser location permission | Message shown, address form still editable | Pass (16 Dec 2026): permission denied message shown; city field still editable |
 
 ## 12. Delivery plan
 

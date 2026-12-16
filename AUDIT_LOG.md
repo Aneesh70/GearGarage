@@ -358,3 +358,10 @@ Append-only record of every decision and every file change made by Claude Code i
 | A-341 | 2026-12-16 | Run | Cleanup of live test rows | The demo shopper's test cart line and wishlist item deleted; orders, cart, wishlist, products and the active vehicle equal the baseline; temporary script deleted. |
 | A-342 | 2026-12-16 | Edit | `TODO.md` | Ticked the responsive, accessibility and performance line, as approved (lists load within about 2 s). |
 | A-343 | 2026-12-16 | State change | Git commit and push to `main` | Step 5.2 committed and pushed at the user's request. Secret scan before the push: no `.env` value in any trackable file, `.env` not tracked. |
+| A-344 | 2026-12-16 | Decision | Step 5.3 approach | Owner chose: T-13 by a temporary production deploy with a blank AI key; cleanup by undoing only the rows the tests create, not a reseed. |
+| A-345 | 2026-12-16 | State change | Live test run T-1 to T-12 and T-14 | Fresh browser profiles. Created on the live database: one test account, one order (2 units of product 1) and one test product. All 13 passed. |
+| A-346 | 2026-12-16 | State change | Two production deploys for T-13 | One with `AI_API_KEY` blank for that deployment only (T-13 passed: fallback shown, page usable), then a normal deploy. Stored Vercel settings not changed. |
+| A-347 | 2026-12-16 | Run | AI check after restoring the key | The first call after the restore showed the fallback; three further calls answered. A live log line shows one `AI fit check failed: timeout` in a later call, so the AI provider sometimes exceeds the time limit. Fallback behaves as designed. |
+| A-348 | 2026-12-16 | State change | Cleanup of live test data | Test order, account and product deleted, stock of product 1 restored; comparison with the earlier snapshot differs only in that product's `updated_at`. Temporary scripts deleted. Order, account and product id numbers have advanced. |
+| A-349 | 2026-12-16 | Edit | `GearGarage PRD.md` test table | Result column filled for T-1 to T-14, all Pass. |
+| A-350 | 2026-12-16 | Edit | `TODO.md` | Ticked the full test plan line, as approved. |
