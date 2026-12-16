@@ -12,6 +12,8 @@ export const AI_LIMIT = 10
 export const REVIEW_LIMIT = 5
 export const GEOCODE_LIMIT = 6
 export const NOTIFY_LIMIT = 10
+export const COUPON_LIMIT = 10
+export const WISHLIST_LIMIT = 30
 
 const hits = new Map<string, number[]>()
 

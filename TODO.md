@@ -122,7 +122,7 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 - [x] O-4 Low-stock and out-of-stock states (Add to cart disabled at zero stock)
 - [x] O-5 Admin dashboard: revenue, order count, top 5 products, low-stock list
 - [x] O-6 AI product description writer in the admin form
-- [ ] O-7 Coupons (expiry, minimum order, one use per user), wishlist, Notify me (Notify me done in step 4.4; coupons and wishlist still open)
+- [x] O-7 Coupons (expiry, minimum order, one use per user), wishlist, Notify me (Notify me done in step 4.4; coupons and wishlist in step 4.7)
 - [ ] O-8 AI shopping assistant chat (only if time remains)
 
 ## Phase 5: Quality

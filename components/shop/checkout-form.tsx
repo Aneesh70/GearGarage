@@ -51,7 +51,8 @@ type FormValues = z.infer<typeof formSchema>
 type Shortage = { productId: number; name: string; requested: number; available: number }
 
 export function CheckoutForm({ subtotal, discount, blocked }: { subtotal: number; discount: number; blocked: boolean }) {
-  const { setChosen } = useInstallation()
+  const { setChosen, coupon, setCoupon } = useInstallation()
+  const couponCode = coupon?.subtotal === subtotal ? coupon.code : undefined
   const total = useDisplayTotal(subtotal, discount)
   const router = useRouter()
   const [stage, setStage] = useState<"idle" | "processing" | "done">("idle")
@@ -87,6 +88,7 @@ export function CheckoutForm({ subtotal, discount, blocked }: { subtotal: number
         paymentMethod: values.paymentMethod,
         installation: values.installation,
         ...(values.installation && { installDate: values.installDate }),
+        ...(couponCode && { couponCode }),
       }
       const [response] = await Promise.all([
         fetch("/api/checkout", {
@@ -109,6 +111,8 @@ export function CheckoutForm({ subtotal, discount, blocked }: { subtotal: number
           }
         }
         setShortages(data?.error?.details?.shortages ?? [])
+        // The coupon was refused: drop it so the total shown is the one the next try would charge.
+        if (data?.error?.details?.coupon) setCoupon(null)
         setFormError(data?.error?.message ?? "Something went wrong. Nothing was charged. Please try again.")
         return
       }

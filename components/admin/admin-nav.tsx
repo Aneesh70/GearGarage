@@ -5,13 +5,13 @@ import { usePathname } from "next/navigation"
 
 import { cn } from "@/lib/utils"
 
-// Only the sections that exist so far (coupons come in a later step).
 const LINKS = [
   { href: "/admin/dashboard", label: "Dashboard" },
   { href: "/admin/products", label: "Products" },
   { href: "/admin/vehicles", label: "Vehicles" },
   { href: "/admin/bundles", label: "Bundles" },
   { href: "/admin/orders", label: "Orders" },
+  { href: "/admin/coupons", label: "Coupons" },
 ]
 
 // A sidebar from 768 px; a horizontally scrolling tab bar below that.

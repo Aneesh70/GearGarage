@@ -1,5 +1,5 @@
 // The only place totals are computed (CLAUDE.md). Amounts are whole rupees.
-// Step 2.7 adds installation, coupon and bundle saving here; for now: the cart subtotal.
+// Subtotal, bundle saving, coupon, installation fee and total.
 
 export type PricedLine = { price: number; quantity: number }
 
@@ -15,6 +15,17 @@ export const INSTALLATION_FEE = 299
 export function orderTotal(parts: { subtotal: number; discount?: number; installationFee?: number }): number {
   const { subtotal, discount = 0, installationFee = 0 } = parts
   return Math.max(0, subtotal - discount + installationFee)
+}
+
+// What a coupon takes off (O-7): a percentage of the subtotal rounded down to whole rupees, or a
+// fixed amount. Never more than what is left after the bundle saving; installation is not discounted.
+export function couponDiscount(
+  coupon: { percentOff: number | null; amountOff: number | null },
+  subtotal: number,
+  bundleSaving = 0,
+): number {
+  const raw = coupon.percentOff !== null ? Math.floor((subtotal * coupon.percentOff) / 100) : (coupon.amountOff ?? 0)
+  return Math.max(0, Math.min(raw, subtotal - bundleSaving))
 }
 
 export type PricedBundle = {

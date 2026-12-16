@@ -54,6 +54,8 @@ export const checkoutFields = addressSchema.extend({
   paymentMethod: z.enum(PAYMENT_METHODS, { error: "Choose Card or UPI" }),
   installation: z.boolean({ error: "Invalid installation choice" }).default(false),
   installDate: z.string().optional(),
+  // Only the code: the server works out what it is worth.
+  couponCode: z.string().trim().max(40, "That code is too long").optional(),
 })
 
 export const checkoutSchema = checkoutFields.superRefine((values, context) => {

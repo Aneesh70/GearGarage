@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto"
 
 import { ApiError } from "@/lib/api/errors"
 import { loadPricedBundles } from "@/lib/bundles"
+import { checkCoupon } from "@/lib/coupons"
 import { db } from "@/lib/db"
 import { bundleSaving, cartSubtotal, INSTALLATION_FEE, orderTotal } from "@/lib/pricing"
 import type { CheckoutInput } from "@/lib/validation/checkout"
@@ -17,10 +18,14 @@ export function formatOrderNumber(orderId: number): string {
 export type StockShortage = { productId: number; name: string; requested: number; available: number }
 
 // The checkout transaction (docs/design/05, section 6). Nothing from the browser except the
-// address and the payment method is used: prices, stock and items come from the database, and
+// address, the payment method, the installation choice and a coupon code is used: prices, stock and items come from the database, and
 // the user id comes from the session. If anything fails, everything rolls back: stock, order and cart.
 export async function placeOrder(userId: number, input: CheckoutInput): Promise<{ orderId: number }> {
   return db.$transaction(async (tx) => {
+    // A no-op update locks this user's row until the order is saved, so two checkouts at the same
+    // moment cannot both pass the one-use-per-user coupon check.
+    if (input.couponCode) await tx.user.updateMany({ where: { id: userId }, data: { id: userId } })
+
     // Sorted by product id so every buyer locks rows in the same order.
     const lines = await tx.cartItem.findMany({
       where: { userId },
@@ -50,7 +55,12 @@ export async function placeOrder(userId: number, input: CheckoutInput): Promise<
     // Bundle saving (S-5): re-checked now against the lines being bought, so an item removed from the
     // cart after adding the bundle gives no saving. It is stored as the order's discount.
     const bought = new Map(lines.map(({ product, quantity }) => [product.id, quantity]))
-    const discount = bundleSaving(await loadPricedBundles(tx, userId), bought).total
+    const saving = bundleSaving(await loadPricedBundles(tx, userId), bought).total
+    // A coupon that no longer applies refuses the whole order: it is never silently dropped.
+    const coupon = input.couponCode
+      ? await checkCoupon(tx, { userId, code: input.couponCode, subtotal, bundleSaving: saving })
+      : null
+    const discount = saving + (coupon?.discount ?? 0)
     const total = orderTotal({ subtotal, discount, installationFee })
 
     const order = await tx.order.create({
@@ -60,6 +70,7 @@ export async function placeOrder(userId: number, input: CheckoutInput): Promise<
         installationFee,
         installDate,
         discount,
+        couponId: coupon?.id ?? null,
         total,
         status: "placed",
         name: input.name,

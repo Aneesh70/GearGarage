@@ -2,13 +2,14 @@ import { Check } from "lucide-react"
 import Image from "next/image"
 import { isExternalImage } from "@/lib/image"
 import Link from "next/link"
+import type { ReactNode } from "react"
 
 import { formatRupees } from "@/lib/format"
 import type { ProductCardData } from "@/lib/products"
 import { stockStatus } from "@/lib/stock"
 import { CATEGORY_LABELS } from "@/lib/validation/catalogue"
 
-export function ProductCard({ product }: { product: ProductCardData }) {
+export function ProductCard({ product, footer }: { product: ProductCardData; footer?: ReactNode }) {
   const category = CATEGORY_LABELS[product.category]
   const stock = stockStatus(product.stock)
 
@@ -49,6 +50,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           <p className="tabular mt-auto pt-1 text-base font-semibold">{formatRupees(product.price)}</p>
         </div>
       </Link>
+      {footer}
     </li>
   )
 }

@@ -3,6 +3,7 @@ import Image from "next/image"
 import { isExternalImage } from "@/lib/image"
 
 import type { Cart } from "@/lib/cart"
+import { CouponBox } from "@/components/shop/coupon-box"
 import { SummaryTotals } from "@/components/shop/installation-context"
 import { misfitLines } from "@/lib/fit-warnings"
 import { formatRupees } from "@/lib/format"
@@ -36,6 +37,7 @@ export function OrderSummary({ cart, vehicleLabel }: { cart: Cart; vehicleLabel:
           </li>
         ))}
       </ul>
+      <CouponBox subtotal={cart.subtotal} />
       <SummaryTotals subtotal={cart.subtotal} discount={cart.bundleSaving} />
     </div>
   )
