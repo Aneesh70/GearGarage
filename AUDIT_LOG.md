@@ -344,3 +344,4 @@ Append-only record of every decision and every file change made by Claude Code i
 | A-327 | 2026-12-16 | State change | Production deploy of step 5.1 | `vercel deploy --prod`, aliased to the production URL. No new environment variables, no migration. |
 | A-328 | 2026-12-16 | Run | Live checks (no data changed) | Status codes: visitor 404 and 307, shopper 403 and 404 for another user's order, admin 404, as locally. The 404 and 403 pages and the shop and admin lists loaded with no skeleton left behind. Order, cart and product counts equal before and after; temporary script deleted. The database outage was tested locally only. |
 | A-329 | 2026-12-16 | Edit | `TODO.md` | Ticked the loading, empty and error states line after the user approved the deploy. |
+| A-330 | 2026-12-16 | State change | Git commit and push to `main` | Step 5.1 committed and pushed at the user's request. Secret scan before the push: no `.env` value in any trackable file, `.env` not tracked. |
