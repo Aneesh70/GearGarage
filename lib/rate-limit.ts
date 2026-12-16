@@ -9,6 +9,7 @@ export const VEHICLE_CHOICE_LIMIT = 30
 export const CHECKOUT_LIMIT = 10
 export const ADMIN_WRITE_LIMIT = 60
 export const AI_LIMIT = 10
+export const REVIEW_LIMIT = 5
 
 const hits = new Map<string, number[]>()
 

@@ -8,9 +8,12 @@ import { cache } from "react"
 
 import { AddToCart } from "@/components/shop/add-to-cart"
 import { FitChecker } from "@/components/shop/fit-checker"
+import { ReviewsSection } from "@/components/shop/reviews-section"
+import { StarRating } from "@/components/shop/star-rating"
 import { getSessionUser } from "@/lib/auth/session"
 import { formatRupees } from "@/lib/format"
 import { getProduct } from "@/lib/products"
+import { getReviewData } from "@/lib/reviews"
 import { stockStatus } from "@/lib/stock"
 import { vehicleLabel } from "@/lib/vehicle-label"
 import { getActiveVehicle } from "@/lib/vehicles"
@@ -39,6 +42,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
   const user = await getSessionUser()
   const category = CATEGORY_LABELS[product.category]
   const stock = stockStatus(product.stock)
+  const reviewData = await getReviewData(product.id, user?.id ?? null)
 
   return (
     <div className="mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
@@ -79,6 +83,11 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
           <div>
             <h1 className="text-2xl font-semibold md:text-[2rem] md:leading-10">{product.name}</h1>
             <p className="mt-1 text-sm text-muted-foreground">{category}</p>
+            {reviewData.average !== null && (
+              <a href="#reviews" className="mt-2 inline-flex min-h-11 items-center">
+                <StarRating value={reviewData.average} label={`${reviewData.average} (${reviewData.count} ${reviewData.count === 1 ? "review" : "reviews"})`} />
+              </a>
+            )}
           </div>
 
           <p className="tabular text-2xl font-semibold">{formatRupees(product.price)}</p>
@@ -165,6 +174,8 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
           </div>
         )}
       </section>
+
+      <ReviewsSection productId={product.id} productName={product.name} data={reviewData} />
     </div>
   )
 }

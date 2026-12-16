@@ -19,6 +19,7 @@ const ROUTES: Record<string, RouteRule> = {
   "admin/products/route.ts": { level: "admin", rateLimited: true },
   "admin/vehicles/route.ts": { level: "admin", rateLimited: true },
   "ai/fit-check/route.ts": { level: "public", rateLimited: true },
+  "products/[id]/reviews/route.ts": { level: "user", rateLimited: true },
   "auth/login/route.ts": { level: "public", rateLimited: true },
   "auth/logout/route.ts": { level: "user" },
   "auth/me/route.ts": { level: "public" },
