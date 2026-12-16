@@ -6,6 +6,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/shop/skeletons"
 
 type Props = { bundleId: number; name: string; isLoggedIn: boolean; available: boolean }
 
@@ -40,6 +41,7 @@ export function AddBundleButton({ bundleId, name, isLoggedIn, available }: Props
   return (
     <Button onClick={add} disabled={busy || !available} className="h-11 w-full sm:w-fit sm:px-6">
       <ShoppingCart className="size-4" aria-hidden="true" />
+      {busy && <Spinner />}
       {busy ? "Adding..." : "Add bundle to cart"}
     </Button>
   )

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import Link from "next/link"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -6,11 +7,20 @@ import { requireAdmin } from "@/lib/auth/guards"
 import { listCoupons } from "@/lib/coupons"
 import { formatDate, formatRupees } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { RowsSkeleton } from "@/components/shop/skeletons"
 
 export const metadata: Metadata = { title: "Admin: Coupons" }
 
 export default async function AdminCouponsPage() {
   await requireAdmin("/admin/coupons")
+  return (
+    <Suspense fallback={<RowsSkeleton label="coupons" />}>
+      <Content />
+    </Suspense>
+  )
+}
+
+async function Content() {
   const coupons = await listCoupons()
 
   return (

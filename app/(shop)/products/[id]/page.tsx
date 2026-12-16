@@ -4,9 +4,10 @@ import Image from "next/image"
 import { isExternalImage } from "@/lib/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { cache } from "react"
+import { cache, Suspense } from "react"
 
 import { AddToCart } from "@/components/shop/add-to-cart"
+import { RowsSkeleton } from "@/components/shop/skeletons"
 import { FitChecker } from "@/components/shop/fit-checker"
 import { ReviewsSection } from "@/components/shop/reviews-section"
 import { StarRating } from "@/components/shop/star-rating"
@@ -48,7 +49,8 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
   const stock = stockStatus(product.stock)
   const alreadyRequested = stock === "out" && user !== null && (await hasRequestedNotify(user.id, product.id))
   const wishlisted = user !== null && (await isWishlisted(user.id, product.id))
-  const reviewData = await getReviewData(product.id, user?.id ?? null)
+  // Not awaited: the page above decides the 404 and shows at once; reviews arrive behind a skeleton.
+  const reviews = getReviewData(product.id, user?.id ?? null)
 
   return (
     <div className="mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
@@ -89,11 +91,9 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
           <div>
             <h1 className="text-2xl font-semibold md:text-[2rem] md:leading-10">{product.name}</h1>
             <p className="mt-1 text-sm text-muted-foreground">{category}</p>
-            {reviewData.average !== null && (
-              <a href="#reviews" className="mt-2 inline-flex min-h-11 items-center">
-                <StarRating value={reviewData.average} label={`${reviewData.average} (${reviewData.count} ${reviewData.count === 1 ? "review" : "reviews"})`} />
-              </a>
-            )}
+            <Suspense fallback={null}>
+              <AverageRating reviews={reviews} />
+            </Suspense>
           </div>
 
           <p className="tabular text-2xl font-semibold">{formatRupees(product.price)}</p>
@@ -185,7 +185,25 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
         )}
       </section>
 
-      <ReviewsSection productId={product.id} productName={product.name} data={reviewData} />
+      <Suspense fallback={<RowsSkeleton label="reviews" rows={3} className="mt-10" />}>
+        <Reviews productId={product.id} productName={product.name} reviews={reviews} />
+      </Suspense>
     </div>
   )
+}
+
+type Reviewed = { reviews: ReturnType<typeof getReviewData> }
+
+async function AverageRating({ reviews }: Reviewed) {
+  const { average, count } = await reviews
+  if (average === null) return null
+  return (
+    <a href="#reviews" className="mt-2 inline-flex min-h-11 items-center">
+      <StarRating value={average} label={`${average} (${count} ${count === 1 ? "review" : "reviews"})`} />
+    </a>
+  )
+}
+
+async function Reviews({ productId, productName, reviews }: Reviewed & { productId: number; productName: string }) {
+  return <ReviewsSection productId={productId} productName={productName} data={await reviews} />
 }

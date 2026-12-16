@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import Image from "next/image"
 import Link from "next/link"
 
@@ -12,6 +13,7 @@ import { stockStatus } from "@/lib/stock"
 import { cn } from "@/lib/utils"
 import { adminProductsQuerySchema } from "@/lib/validation/admin"
 import { CATEGORY_LABELS } from "@/lib/validation/catalogue"
+import { RowsSkeleton } from "@/components/shop/skeletons"
 
 export const metadata: Metadata = { title: "Admin: Products" }
 
@@ -29,6 +31,14 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
   await requireAdmin("/admin/products")
   const query = adminProductsQuerySchema.safeParse(await searchParams)
   const q = query.success ? query.data.q : undefined
+  return (
+    <Suspense key={q ?? ""} fallback={<RowsSkeleton label="products" />}>
+      <Content q={q} />
+    </Suspense>
+  )
+}
+
+async function Content({ q }: { q: string | undefined }) {
   const products = await listAdminProducts(q)
 
   return (

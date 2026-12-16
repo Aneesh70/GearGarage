@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { unstable_rethrow } from "next/navigation"
 import { Search, ShoppingCart } from "lucide-react"
 
 import { AccountMenu } from "@/components/shop/account-menu"
@@ -11,15 +12,28 @@ import { getCartCount } from "@/lib/cart"
 import { getActiveVehicle, getGarage } from "@/lib/vehicles"
 import { cn } from "@/lib/utils"
 
+// If the database cannot be reached the header is drawn as for a new visitor, so the page's own
+// error screen (with "Try again") still appears inside the layout instead of the bare fallback.
+async function loadHeader() {
+  try {
+    const user = await getSessionUser()
+    const [garage, active, cartCount] = await Promise.all([
+      user ? getGarage(user.id) : null,
+      getActiveVehicle(),
+      user ? getCartCount(user.id) : 0,
+    ])
+    return { user, garage, active, cartCount }
+  } catch (error) {
+    unstable_rethrow(error) // Next's own signals (for example "this page reads cookies") must pass.
+    console.error("Header data failed:", error instanceof Error ? error.message : error)
+    return { user: null, garage: null, active: null, cartCount: 0 }
+  }
+}
+
 // The account area and the vehicle chip read the session and the garage (steps 2.2 and 2.3).
 // The cart count comes from the database (step 2.6).
 export async function Header() {
-  const user = await getSessionUser()
-  const [garage, active, cartCount] = await Promise.all([
-    user ? getGarage(user.id) : null,
-    getActiveVehicle(),
-    user ? getCartCount(user.id) : 0,
-  ])
+  const { user, garage, active, cartCount } = await loadHeader()
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface">

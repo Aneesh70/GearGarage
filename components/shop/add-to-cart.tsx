@@ -7,6 +7,7 @@ import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { formatRupees } from "@/lib/format"
+import { Spinner } from "@/components/shop/skeletons"
 
 type AddToCartProps = {
   productId: number
@@ -57,6 +58,7 @@ export function AddToCart({ productId, stock, price, isLoggedIn }: AddToCartProp
   const button = (
     <Button type="button" size="lg" className="h-11 w-full sm:w-auto sm:min-w-44" disabled={soldOut || adding} onClick={add}>
       <ShoppingCart className="size-4" aria-hidden="true" />
+      {adding && <Spinner />}
       {soldOut ? "Out of stock" : adding ? "Adding..." : "Add to cart"}
     </Button>
   )

@@ -16,6 +16,7 @@ import { INSTALLATION_FEE } from "@/lib/pricing"
 import { formatRupees } from "@/lib/format"
 import { checkoutFields, installDateError } from "@/lib/validation/checkout"
 import { cardNumberError, cvvError, expiryError, upiError } from "@/lib/validation/payment"
+import { Spinner } from "@/components/shop/skeletons"
 
 // The fake payment "processes" for this long in the browser before the order is confirmed.
 const PROCESSING_MS = 2000
@@ -262,6 +263,7 @@ export function CheckoutForm({ subtotal, discount, blocked }: { subtotal: number
       </section>
 
       <Button type="submit" size="lg" className="h-11 w-full sm:w-auto sm:min-w-56" disabled={busy || blocked}>
+        {stage === "processing" && <Spinner />}
         {stage === "processing" ? "Processing payment..." : stage === "done" ? "Payment successful" : `Pay ${total}`}
       </Button>
       <p role="status" className="sr-only">

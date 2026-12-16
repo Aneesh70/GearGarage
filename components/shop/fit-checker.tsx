@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { FIT_CHECK_FALLBACK } from "@/lib/ai/fit-check"
 import { QUESTION_MAX, QUESTION_MIN } from "@/lib/validation/ai"
+import { Spinner } from "@/components/shop/skeletons"
 
 type Props = {
   productId: number
@@ -84,6 +85,7 @@ export function FitChecker({ productId, vehicle }: Props) {
           )}
         </div>
         <Button type="submit" disabled={busy} className="h-11 w-full sm:w-fit sm:px-6">
+          {busy && <Spinner />}
           {busy ? "Checking..." : "Check fit"}
         </Button>
       </form>

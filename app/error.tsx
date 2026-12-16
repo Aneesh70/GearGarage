@@ -6,10 +6,11 @@ import { StatusPage } from "@/components/shop/status-page"
 import { Button } from "@/components/ui/button"
 
 export default function ErrorPage({
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string }
-  reset: () => void
+  // retry() asks the server again; reset() would only redraw the same failure.
+  retry: () => void
 }) {
   // The error details stay on the server; the shopper only sees a friendly message.
   return (
@@ -18,7 +19,7 @@ export default function ErrorPage({
       title="Something went wrong"
       message="Please try again."
       action={
-        <Button className="h-11 px-4" onClick={() => reset()}>
+        <Button className="h-11 px-4" onClick={() => retry()}>
           Try again
         </Button>
       }

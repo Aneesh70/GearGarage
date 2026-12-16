@@ -10,6 +10,7 @@ import { adminRequest } from "@/components/admin/request"
 import { FormField } from "@/components/shop/form-field"
 import { Button } from "@/components/ui/button"
 import { vehicleSchema } from "@/lib/validation/admin"
+import { Spinner } from "@/components/shop/skeletons"
 
 type FormValues = z.infer<typeof vehicleSchema>
 
@@ -69,6 +70,7 @@ export function VehicleAddForm() {
       </div>
       <div>
         <Button type="submit" disabled={isSubmitting} className="h-11 px-5">
+          {isSubmitting && <Spinner />}
           {isSubmitting ? "Adding..." : "Add vehicle"}
         </Button>
       </div>

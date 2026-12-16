@@ -13,6 +13,7 @@ import { FormField } from "@/components/shop/form-field"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { couponSchema, type CouponInput } from "@/lib/validation/coupons"
+import { Spinner } from "@/components/shop/skeletons"
 
 type FormInput = z.input<typeof couponSchema>
 
@@ -99,6 +100,7 @@ export function CouponForm({ couponId, initial }: { couponId?: number; initial?:
           Cancel
         </Link>
         <Button type="submit" disabled={isSubmitting} className="h-11 px-5">
+          {isSubmitting && <Spinner />}
           {isSubmitting ? "Saving..." : "Save coupon"}
         </Button>
       </div>

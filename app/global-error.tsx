@@ -2,7 +2,7 @@
 
 // Last-resort error screen used when the root layout itself fails. It cannot rely on the
 // app's components or stylesheet, so it uses plain inline styles that match the theme.
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({ retry }: { error: Error & { digest?: string }; retry: () => void }) {
   return (
     <html lang="en">
       <body
@@ -24,7 +24,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
         <h1 style={{ fontSize: "1.5rem", margin: 0 }}>Something went wrong</h1>
         <p style={{ color: "#a3a9b1", margin: 0 }}>Please try again.</p>
         <button
-          onClick={() => reset()}
+          onClick={() => retry()}
           style={{
             minHeight: 44,
             padding: "0 1rem",

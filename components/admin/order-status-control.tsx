@@ -7,6 +7,7 @@ import { toast } from "sonner"
 import { adminRequest } from "@/components/admin/request"
 import { Button } from "@/components/ui/button"
 import { nextStatus, type OrderStatus } from "@/lib/order-status"
+import { Spinner } from "@/components/shop/skeletons"
 
 const LABEL: Record<OrderStatus, string> = { placed: "Placed", shipped: "Shipped", delivered: "Delivered" }
 
@@ -30,6 +31,7 @@ export function OrderStatusControl({ orderId, status }: { orderId: number; statu
 
   return (
     <Button onClick={advance} disabled={busy} className="h-11 px-5">
+      {busy && <Spinner />}
       {busy ? "Updating..." : `Mark as ${LABEL[next].toLowerCase()}`}
     </Button>
   )

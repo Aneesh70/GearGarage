@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import Link from "next/link"
 
 import { ProductCard } from "@/components/shop/product-card"
@@ -8,13 +9,22 @@ import { requireUser } from "@/lib/auth/guards"
 import { cn } from "@/lib/utils"
 import { getActiveVehicle } from "@/lib/vehicles"
 import { listWishlist } from "@/lib/wishlist"
+import { CardsSkeleton } from "@/components/shop/skeletons"
 
 export const metadata: Metadata = { title: "Wishlist" }
 
 export default async function WishlistPage() {
   const user = await requireUser("/wishlist")
+  return (
+    <Suspense fallback={<CardsSkeleton label="your wishlist" className="mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8" />}>
+      <Content userId={user.id} />
+    </Suspense>
+  )
+}
+
+async function Content({ userId }: { userId: number }) {
   const vehicle = await getActiveVehicle()
-  const entries = await listWishlist(user.id, vehicle?.id ?? null)
+  const entries = await listWishlist(userId, vehicle?.id ?? null)
 
   return (
     <div className="mx-auto flex w-full max-w-[1280px] flex-col items-start gap-6 px-4 py-8 sm:px-6 lg:px-8">

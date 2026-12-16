@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { formatRupees } from "@/lib/format"
 import { BUNDLE_ITEM_QUANTITY_MAX, BUNDLE_ITEMS_MAX, BUNDLE_ITEMS_MIN } from "@/lib/validation/bundles"
+import { Spinner } from "@/components/shop/skeletons"
 
 type Choice = { id: number; name: string; price: number }
 type Item = { productId: number; quantity: number }
@@ -164,6 +165,7 @@ export function BundleForm({ products, bundleId, initial }: Props) {
 
       <div className="flex gap-3">
         <Button type="submit" className="h-11 px-6" disabled={busy}>
+          {busy && <Spinner />}
           {busy ? "Saving..." : "Save bundle"}
         </Button>
         <Button type="button" variant="outline" className="h-11" onClick={() => router.push("/admin/bundles")}>

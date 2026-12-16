@@ -4,6 +4,7 @@ import { Bell, Check } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 
+import { Spinner } from "@/components/shop/skeletons"
 import { Button } from "@/components/ui/button"
 
 type NotifyMeProps = { productId: number; isLoggedIn: boolean; alreadyRequested: boolean }
@@ -47,7 +48,7 @@ export function NotifyMe({ productId, isLoggedIn, alreadyRequested }: NotifyMePr
   return (
     <div className="flex flex-col items-start gap-2">
       <Button type="button" variant="outline" className="h-11 px-4 text-sm" disabled={busy || saved} onClick={ask}>
-        {saved ? <Check aria-hidden="true" /> : <Bell aria-hidden="true" />}
+        {saved ? <Check aria-hidden="true" /> : busy ? <Spinner /> : <Bell aria-hidden="true" />}
         {saved ? "Request saved" : busy ? "Saving..." : "Notify me"}
       </Button>
       <p role="status" aria-live="polite" className={error ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>

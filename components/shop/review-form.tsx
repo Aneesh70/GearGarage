@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { RATING_MAX, REVIEW_TEXT_MAX, REVIEW_TEXT_MIN, reviewSchema } from "@/lib/validation/reviews"
+import { Spinner } from "@/components/shop/skeletons"
 
 type Props = { productId: number; productName: string }
 
@@ -132,6 +133,7 @@ export function ReviewForm({ productId, productName }: Props) {
               Cancel
             </Button>
             <Button type="submit" className="h-11 px-6" disabled={busy}>
+              {busy && <Spinner />}
               {busy ? "Posting..." : "Submit"}
             </Button>
           </div>

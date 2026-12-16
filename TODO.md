@@ -127,7 +127,7 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 
 ## Phase 5: Quality
 
-- [ ] Loading skeletons, toasts, empty states, 404 and error pages
+- [x] Loading skeletons, toasts, empty states, 404 and error pages
 - [ ] Responsive review at 375 px; accessibility review; performance check (lists load in about 2 seconds)
 - [ ] Run the full test plan (T-1 to T-14) on the live URL in a private window and record Pass or Fail
 - [ ] Fix failures and redeploy

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import Link from "next/link"
 
 import { OrderStatusBadge } from "@/components/shop/order-status-badge"
@@ -10,6 +11,7 @@ import { ORDER_STATUSES } from "@/lib/order-status"
 import { formatOrderNumber } from "@/lib/orders"
 import { cn } from "@/lib/utils"
 import { adminOrdersQuerySchema } from "@/lib/validation/admin"
+import { RowsSkeleton } from "@/components/shop/skeletons"
 
 export const metadata: Metadata = { title: "Admin: Orders" }
 
@@ -19,6 +21,14 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
   await requireAdmin("/admin/orders")
   const query = adminOrdersQuerySchema.safeParse(await searchParams)
   const status = query.success ? query.data.status : undefined
+  return (
+    <Suspense key={status ?? "all"} fallback={<RowsSkeleton label="orders" />}>
+      <Content status={status} />
+    </Suspense>
+  )
+}
+
+async function Content({ status }: { status: (typeof ORDER_STATUSES)[number] | undefined }) {
   const orders = await listAllOrders(status)
 
   return (

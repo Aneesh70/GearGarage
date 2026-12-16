@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { formatRupees } from "@/lib/format"
+import { Spinner } from "@/components/shop/skeletons"
 
 // "Coupon [ ][Apply]" in the order summary. The preview is for display; checkout judges the code again.
 export function CouponBox({ subtotal }: { subtotal: number }) {
@@ -68,6 +69,7 @@ export function CouponBox({ subtotal }: { subtotal: number }) {
               className="h-11 min-w-0 uppercase"
             />
             <Button type="submit" variant="outline" className="h-11 px-4" disabled={busy}>
+              {busy && <Spinner />}
               {busy ? "Checking..." : "Apply"}
             </Button>
           </div>

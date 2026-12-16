@@ -10,6 +10,7 @@ import { FormField } from "@/components/shop/form-field"
 import { Button } from "@/components/ui/button"
 import { safeNext } from "@/lib/auth/next-url"
 import { loginSchema, type LoginInput } from "@/lib/validation/auth"
+import { Spinner } from "@/components/shop/skeletons"
 
 type LoginFormProps = { next: string }
 
@@ -72,6 +73,7 @@ export function LoginForm({ next }: LoginFormProps) {
         {...register("password")}
       />
       <Button type="submit" size="lg" className="h-11" disabled={isSubmitting}>
+        {isSubmitting && <Spinner />}
         {isSubmitting ? "Logging in..." : "Log in"}
       </Button>
       <p className="text-sm text-muted-foreground">

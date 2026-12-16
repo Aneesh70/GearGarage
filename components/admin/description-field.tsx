@@ -7,6 +7,7 @@ import { adminRequest } from "@/components/admin/request"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
+import { Spinner } from "@/components/shop/skeletons"
 
 type Values = { name: string; category: string; description: string }
 type Reply = { description: string | null; message?: string }
@@ -76,6 +77,7 @@ export function DescriptionField<T extends Values>({ control, getValues, setValu
       )}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" variant="outline" className="h-11 px-4" disabled={busy} onClick={generate}>
+          {busy && <Spinner />}
           {busy ? "Generating..." : "Generate with AI"}
         </Button>
         {replaced && description === replaced.draft && (

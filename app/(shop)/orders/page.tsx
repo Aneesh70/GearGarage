@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import Link from "next/link"
 
 import { OrderStatusBadge } from "@/components/shop/order-status-badge"
@@ -7,12 +8,21 @@ import { requireUser } from "@/lib/auth/guards"
 import { formatDate, formatRupees } from "@/lib/format"
 import { formatOrderNumber, listOrders } from "@/lib/orders"
 import { cn } from "@/lib/utils"
+import { RowsSkeleton } from "@/components/shop/skeletons"
 
 export const metadata: Metadata = { title: "Your orders" }
 
 export default async function OrdersPage() {
   const user = await requireUser("/orders")
-  const orders = await listOrders(user.id)
+  return (
+    <Suspense fallback={<RowsSkeleton label="your orders" className="mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8" />}>
+      <Content userId={user.id} />
+    </Suspense>
+  )
+}
+
+async function Content({ userId }: { userId: number }) {
+  const orders = await listOrders(userId)
 
   if (orders.length === 0) {
     return (

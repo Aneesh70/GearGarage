@@ -19,6 +19,7 @@ import { isExternalImage } from "@/lib/image"
 import { cn } from "@/lib/utils"
 import { isValidImageUrl, productSchema } from "@/lib/validation/admin"
 import { CATEGORIES, CATEGORY_LABELS } from "@/lib/validation/catalogue"
+import { Spinner } from "@/components/shop/skeletons"
 
 type FormInput = z.input<typeof productSchema>
 type FormOutput = z.output<typeof productSchema>
@@ -207,6 +208,7 @@ export function ProductForm({ vehicles, productId, initial }: Props) {
           Cancel
         </Link>
         <Button type="submit" disabled={isSubmitting} className="h-11 px-5">
+          {isSubmitting && <Spinner />}
           {isSubmitting ? "Saving..." : "Save product"}
         </Button>
       </div>

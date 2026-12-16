@@ -1,13 +1,23 @@
 import type { Metadata } from "next"
 
+import { Suspense } from "react"
 import { VehicleAddForm } from "@/components/admin/vehicle-add-form"
 import { listVehicles } from "@/lib/admin"
 import { requireAdmin } from "@/lib/auth/guards"
+import { RowsSkeleton } from "@/components/shop/skeletons"
 
 export const metadata: Metadata = { title: "Admin: Vehicles" }
 
 export default async function AdminVehiclesPage() {
   await requireAdmin("/admin/vehicles")
+  return (
+    <Suspense fallback={<RowsSkeleton label="vehicles" />}>
+      <Content />
+    </Suspense>
+  )
+}
+
+async function Content() {
   const vehicles = await listVehicles()
 
   return (

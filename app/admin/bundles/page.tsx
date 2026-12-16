@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import Link from "next/link"
 
 import { BundleRowActions } from "@/components/admin/bundle-row-actions"
@@ -7,11 +8,20 @@ import { listAdminBundles } from "@/lib/admin"
 import { requireAdmin } from "@/lib/auth/guards"
 import { formatRupees } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { RowsSkeleton } from "@/components/shop/skeletons"
 
 export const metadata: Metadata = { title: "Admin: Bundles" }
 
 export default async function AdminBundlesPage() {
   await requireAdmin("/admin/bundles")
+  return (
+    <Suspense fallback={<RowsSkeleton label="bundles" />}>
+      <Content />
+    </Suspense>
+  )
+}
+
+async function Content() {
   const bundles = await listAdminBundles()
 
   return (

@@ -5,6 +5,7 @@ import { useId, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
+import { Spinner } from "@/components/shop/skeletons"
 
 type VehicleType = "car" | "bike"
 type YearOption = { year: number; vehicleId: number }
@@ -212,6 +213,7 @@ export function VehicleChooser({ submitLabel, onSubmit, className }: VehicleChoo
       </div>
 
       <Button type="submit" size="lg" className="h-11 sm:self-start" disabled={submitting}>
+        {submitting && <Spinner />}
         {submitting ? "Saving..." : submitLabel}
       </Button>
     </form>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import Link from "next/link"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -6,6 +7,7 @@ import { requireAdmin } from "@/lib/auth/guards"
 import { getDashboard } from "@/lib/dashboard"
 import { formatRupees } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { RowsSkeleton } from "@/components/shop/skeletons"
 
 export const metadata: Metadata = { title: "Admin: Dashboard" }
 
@@ -13,6 +15,14 @@ const cardClass = "rounded-lg border border-border bg-surface p-4"
 
 export default async function AdminDashboardPage() {
   await requireAdmin("/admin/dashboard")
+  return (
+    <Suspense fallback={<RowsSkeleton label="the dashboard" />}>
+      <Content />
+    </Suspense>
+  )
+}
+
+async function Content() {
   const data = await getDashboard()
 
   const stats = [
