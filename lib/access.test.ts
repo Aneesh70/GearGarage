@@ -12,6 +12,7 @@ type RouteRule = { level: Level; rateLimited?: boolean }
 type PageRule = { level: Level | "guest-only" }
 
 const ROUTES: Record<string, RouteRule> = {
+  "admin/ai/describe/route.ts": { level: "admin", rateLimited: true },
   "admin/bundles/[id]/route.ts": { level: "admin", rateLimited: true },
   "admin/bundles/route.ts": { level: "admin", rateLimited: true },
   "admin/dashboard/route.ts": { level: "admin" },

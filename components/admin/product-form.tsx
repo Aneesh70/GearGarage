@@ -9,6 +9,7 @@ import { toast } from "sonner"
 import * as z from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 
+import { DescriptionField } from "@/components/admin/description-field"
 import { adminRequest } from "@/components/admin/request"
 import { VehiclePicker, type PickerVehicle } from "@/components/admin/vehicle-picker"
 import { FormField } from "@/components/shop/form-field"
@@ -49,6 +50,8 @@ export function ProductForm({ vehicles, productId, initial }: Props) {
     handleSubmit,
     setError,
     control,
+    getValues,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<FormInput, unknown, FormOutput>({
     resolver: zodResolver(productSchema),
@@ -156,24 +159,14 @@ export function ProductForm({ vehicles, productId, initial }: Props) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="description">
-          Description<span aria-hidden="true"> *</span>
-        </Label>
-        <textarea
-          id="description"
-          rows={4}
-          aria-invalid={errors.description ? true : undefined}
-          aria-describedby={errors.description ? "description-error" : undefined}
-          className={cn(fieldClass, "py-2")}
-          {...register("description")}
-        />
-        {errors.description && (
-          <p id="description-error" className="text-sm text-destructive">
-            {errors.description.message}
-          </p>
-        )}
-      </div>
+      <DescriptionField
+        control={control}
+        getValues={getValues}
+        setValue={setValue}
+        field={register("description")}
+        error={errors.description?.message}
+        className={fieldClass}
+      />
 
       <label className="flex min-h-11 items-center gap-3 text-sm">
         <input type="checkbox" className="size-5 accent-[var(--primary)]" {...register("isUniversal")} />
