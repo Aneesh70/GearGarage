@@ -366,3 +366,7 @@ Append-only record of every decision and every file change made by Claude Code i
 | A-349 | 2026-12-16 | Edit | `GearGarage PRD.md` test table | Result column filled for T-1 to T-14, all Pass. |
 | A-350 | 2026-12-16 | Edit | `TODO.md` | Ticked the full test plan line, as approved. |
 | A-351 | 2026-12-16 | State change | Git commit and push to `main` | Step 5.3 committed and pushed at the user's request. Secret scan before the push: no `.env` value in any trackable file, `.env` not tracked. |
+| A-352 | 2026-12-16 | Decision | Step 5.4 | No fixes needed: T-1 to T-14 all passed in step 5.3. |
+| A-353 | 2026-12-16 | Create | `README.md` (step 6.1) | Live URL, demo logins, features and extras, stack, database, ER diagram, test results, local setup and links. Diagram fields generated from `prisma/schema.prisma`; test table copied from the PRD. |
+| A-354 | 2026-12-16 | Run | README checks | Relative links exist; both demo logins sign in on the live site (read only). `docs/design/04-data-model.md` diagram lacks some columns the schema has (address fields and coupon on orders, timestamps, coupon one-use flag); the README diagram includes them, the design file is unchanged. Diagram rendering not checked. |
+| A-355 | 2026-12-16 | Edit | `TODO.md` | Ticked the README line and "Fix failures and redeploy", as approved. |

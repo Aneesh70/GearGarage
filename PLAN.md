@@ -96,6 +96,8 @@ Phase notes:
 - 5.1 states review done and approved, deployed and checked on the live URL. Decisions: skeletons sit behind Suspense inside each page so 404, 403 and redirects keep their status codes; error pages retry from the server; the header survives a database outage. AI did: the review, skeletons, spinners, two fixes and checks. Owner to explain: why there is no `loading.tsx` on pages that can answer 404.
 - 5.2 responsive and accessibility pass: done and approved, deployed and checked on the live URL. Decisions: links and buttons at least 44 px; admin order rows stack until 1024 px; the sweep tool is not added to the app. AI did: the sweep, fixes and keyboard run. Owner to explain: how keyboard users move through checkout.
 - 5.3 test plan T-1 to T-14 run on the live URL, all Pass, approved. Decisions: results recorded in the PRD test table; test data removed row by row; T-13 used a one-off deploy without the AI key. AI did: the test scripts, run and cleanup. Owner to explain: how each of T-3, T-7, T-8 and T-11 is enforced on the server. Noted: live AI calls sometimes time out and show the fallback.
+- 5.4 fixes: none needed, all 14 tests passed in 5.3.
+- 6.1 README written and approved. Decisions: demo logins published as the release checklist asks; only built features listed; diagram generated from the schema. AI did: the draft and checks. Owner to explain: the ER diagram.
 
 ## Phase 5: Quality
 

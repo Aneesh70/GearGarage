@@ -130,11 +130,11 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 - [x] Loading skeletons, toasts, empty states, 404 and error pages
 - [x] Responsive review at 375 px; accessibility review; performance check (lists load in about 2 seconds)
 - [x] Run the full test plan (T-1 to T-14) on the live URL in a private window and record Pass or Fail
-- [ ] Fix failures and redeploy
+- [x] Fix failures and redeploy
 
 ## Phase 6: Release
 
-- [ ] `README.md`: live URL, tech stack, database, extras, demo logins, ER diagram, test list (10+ checks with Pass or Fail)
+- [x] `README.md`: live URL, tech stack, database, extras, demo logins, ER diagram, test list (10+ checks with Pass or Fail)
 - [ ] Export every Claude Code session with `/export` into `logs/`; remove keys and passwords
 - [ ] Repository-wide secret scan (code, history, `logs/`)
 - [ ] Re-run the seed script to reset demo data
