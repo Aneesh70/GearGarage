@@ -8,16 +8,17 @@ import { formatRupees } from "@/lib/format"
 import { isExternalImage } from "@/lib/image"
 import { CATEGORY_LABELS } from "@/lib/validation/catalogue"
 
-type Props = { bundle: BundleView; isLoggedIn: boolean; vehicleLabel: string | null }
+// `headingLevel` is h3 where the card sits under a section heading (the homepage).
+type Props = { bundle: BundleView; isLoggedIn: boolean; vehicleLabel: string | null; headingLevel?: "h2" | "h3" }
 
-export function BundleCard({ bundle, isLoggedIn, vehicleLabel }: Props) {
+export function BundleCard({ bundle, isLoggedIn, vehicleLabel, headingLevel: Heading = "h2" }: Props) {
   const headingId = `bundle-${bundle.id}`
   return (
     <li className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id={headingId} className="text-lg">
+        <Heading id={headingId} className="text-lg">
           {bundle.name}
-        </h2>
+        </Heading>
         {bundle.fit === "fits" && (
           <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 text-xs font-medium text-success">
             <Check className="size-3.5" aria-hidden="true" />

@@ -25,8 +25,12 @@ export function HeroVehicleForm({ isLoggedIn, activeLabel }: HeroVehicleFormProp
       let response: Response
       if (isLoggedIn) {
         response = await send("/api/garage", "POST", { vehicleId })
-        // Already in the garage: just make it the active vehicle.
-        if (response.status === 409) response = await send(`/api/garage/${vehicleId}`, "PATCH", { isActive: true })
+        // A vehicle added to a garage that already has one does not become active by itself, and one
+        // that is already in the garage answers 409. Either way the choice made here must be the
+        // active vehicle, so the page that opens next matches what the toast says.
+        if (response.ok || response.status === 409) {
+          response = await send(`/api/garage/${vehicleId}`, "PATCH", { isActive: true })
+        }
       } else {
         response = await send("/api/vehicle-choice", "POST", { vehicleId })
       }
@@ -37,6 +41,8 @@ export function HeroVehicleForm({ isLoggedIn, activeLabel }: HeroVehicleFormProp
       toast.success(`Showing parts for ${label}`)
       setChanging(false)
       router.push("/products?fit=1")
+      // The header (vehicle chip) belongs to the shared layout, which a plain navigation keeps as it was.
+      router.refresh()
     } catch {
       return "Could not reach the server. Check your connection and try again."
     }
