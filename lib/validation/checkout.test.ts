@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { checkoutSchema } from "@/lib/validation/checkout"
+import { checkoutSchema, INSTALL_MAX_DAYS_AHEAD, installDateError } from "@/lib/validation/checkout"
 import { cardNumberError, cvvError, expiryError, upiError } from "@/lib/validation/payment"
 
 const valid = {
@@ -58,5 +58,63 @@ describe("demo payment rules (browser only)", () => {
   it("UPI id looks like name@bank", () => {
     expect(upiError("rohan@okbank")).toBeNull()
     expect(upiError("rohan")).not.toBeNull()
+  })
+})
+
+describe("installDateError (today is the Indian day)", () => {
+  // 18 Dec 2026, 12:00 in India (06:30 UTC).
+  const noon = new Date("2026-12-18T06:30:00Z")
+  const on = (installDate?: string) => installDateError({ installation: true, installDate }, noon)
+
+  it("needs no date when installation is not chosen, whatever was sent", () => {
+    expect(installDateError({ installation: false, installDate: "2020-01-01" }, noon)).toBeNull()
+    expect(installDateError({ installDate: "garbage" }, noon)).toBeNull()
+  })
+  it("accepts today, tomorrow and the last allowed day", () => {
+    expect(on("2026-12-18")).toBeNull()
+    expect(on("2026-12-19")).toBeNull()
+    expect(on("2027-03-18")).toBeNull() // 90 days after 18 Dec 2026
+  })
+  it("rejects yesterday and the day after the last allowed day", () => {
+    expect(on("2026-12-17")).toMatch(/past/)
+    expect(on("2027-03-19")).toMatch(new RegExp(String(INSTALL_MAX_DAYS_AHEAD)))
+  })
+  it("rejects a missing, empty, badly formatted or impossible date", () => {
+    expect(on(undefined)).toMatch(/Choose an installation date/)
+    expect(on("  ")).toMatch(/Choose an installation date/)
+    for (const bad of ["22/12/2026", "2026-12-5", "2026-02-30", "2026-13-01", "tomorrow", "2026-12-19T10:00"]) {
+      expect(on(bad)).toMatch(/valid date/)
+    }
+  })
+  it("uses the Indian day around midnight, not the server's UTC day", () => {
+    // 19:00 UTC on 18 Dec is already 00:30 on 19 Dec in India, so 18 Dec is now in the past.
+    const justAfterIndianMidnight = new Date("2026-12-18T19:00:00Z")
+    expect(installDateError({ installation: true, installDate: "2026-12-18" }, justAfterIndianMidnight)).toMatch(/past/)
+    expect(installDateError({ installation: true, installDate: "2026-12-19" }, justAfterIndianMidnight)).toBeNull()
+    // 18:00 UTC on 18 Dec is 23:30 on 18 Dec in India: 18 Dec is still today.
+    expect(installDateError({ installation: true, installDate: "2026-12-18" }, new Date("2026-12-18T18:00:00Z"))).toBeNull()
+  })
+})
+
+describe("checkoutSchema with installation", () => {
+  const future = "2999-01-01"
+  it("defaults installation to false and needs no date", () => {
+    const parsed = checkoutSchema.parse(valid)
+    expect(parsed.installation).toBe(false)
+  })
+  it("requires a valid date when installation is true and names the field", () => {
+    const missing = checkoutSchema.safeParse({ ...valid, installation: true })
+    expect(missing.success).toBe(false)
+    if (!missing.success) expect(missing.error.issues[0].path[0]).toBe("installDate")
+    const tooFar = checkoutSchema.safeParse({ ...valid, installation: true, installDate: future })
+    expect(tooFar.success).toBe(false)
+  })
+  it("rejects a non-boolean installation flag", () => {
+    expect(checkoutSchema.safeParse({ ...valid, installation: "yes" }).success).toBe(false)
+  })
+  it("ignores a fee or total sent by the browser", () => {
+    const parsed = checkoutSchema.parse({ ...valid, installationFee: 0, total: 1 })
+    expect(parsed).not.toHaveProperty("installationFee")
+    expect(parsed).not.toHaveProperty("total")
   })
 })

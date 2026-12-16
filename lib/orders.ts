@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto"
 
 import { ApiError } from "@/lib/api/errors"
 import { db } from "@/lib/db"
-import { cartSubtotal, orderTotal } from "@/lib/pricing"
+import { cartSubtotal, INSTALLATION_FEE, orderTotal } from "@/lib/pricing"
 import type { CheckoutInput } from "@/lib/validation/checkout"
 
 // Display order number: GG- + (1000 + id), as in docs/design/05, section 6.
@@ -42,13 +42,18 @@ export async function placeOrder(userId: number, input: CheckoutInput): Promise<
     if (shortages.length > 0) throw stockError(shortages)
 
     const subtotal = cartSubtotal(lines.map(({ product, quantity }) => ({ price: product.price, quantity })))
-    const total = orderTotal({ subtotal })
+    // The fee and the date come from the server's rules, never from the browser: the fee is fixed,
+    // and the date is only kept when installation was chosen (it is a calendar date, no time).
+    const installationFee = input.installation ? INSTALLATION_FEE : 0
+    const installDate = input.installation && input.installDate ? new Date(`${input.installDate}T00:00:00Z`) : null
+    const total = orderTotal({ subtotal, installationFee })
 
     const order = await tx.order.create({
       data: {
         userId,
         subtotal,
-        installationFee: 0,
+        installationFee,
+        installDate,
         discount: 0,
         total,
         status: "placed",
@@ -102,7 +107,7 @@ function stockError(shortages: StockShortage[]): ApiError {
 export async function getOrderForUser(userId: number, orderId: number) {
   return db.order.findFirst({
     where: { id: orderId, userId },
-    select: { id: true, total: true, status: true, installDate: true, createdAt: true },
+    select: { id: true, total: true, status: true, installationFee: true, installDate: true, createdAt: true },
   })
 }
 

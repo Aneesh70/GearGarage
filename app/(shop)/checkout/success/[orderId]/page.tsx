@@ -5,7 +5,7 @@ import { notFound } from "next/navigation"
 
 import { buttonVariants } from "@/components/ui/button"
 import { requireUser } from "@/lib/auth/guards"
-import { formatRupees } from "@/lib/format"
+import { formatCalendarDate, formatRupees } from "@/lib/format"
 import { formatOrderNumber, getOrderForUser } from "@/lib/orders"
 import { cn } from "@/lib/utils"
 import { positiveIdSchema } from "@/lib/validation/garage"
@@ -29,7 +29,10 @@ export default async function SuccessPage({ params }: PageProps<"/checkout/succe
       </span>
       <h1 className="text-2xl font-semibold">Payment successful</h1>
       <p className="text-lg">Order #{formatOrderNumber(order.id)} placed.</p>
-      <p className="tabular text-muted-foreground">Total {formatRupees(order.total)}</p>
+      <p className="tabular text-muted-foreground">
+        Total {formatRupees(order.total)}
+        {order.installationFee > 0 && order.installDate && <> · Installation on {formatCalendarDate(order.installDate)}</>}
+      </p>
       <div className="mt-2 flex flex-wrap justify-center gap-3">
         <Link href={`/orders/${order.id}`} className={cn(buttonVariants(), "h-11")}>
           View order

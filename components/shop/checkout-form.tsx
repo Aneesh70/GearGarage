@@ -8,8 +8,12 @@ import * as z from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 
 import { FormField } from "@/components/shop/form-field"
+import { useDisplayTotal, useInstallation } from "@/components/shop/installation-context"
 import { Button } from "@/components/ui/button"
-import { checkoutSchema } from "@/lib/validation/checkout"
+import { todayInKolkata } from "@/lib/format"
+import { INSTALLATION_FEE } from "@/lib/pricing"
+import { formatRupees } from "@/lib/format"
+import { checkoutFields, installDateError } from "@/lib/validation/checkout"
 import { cardNumberError, cvvError, expiryError, upiError } from "@/lib/validation/payment"
 
 // The fake payment "processes" for this long in the browser before the order is confirmed.
@@ -17,14 +21,18 @@ const PROCESSING_MS = 2000
 
 // Address fields go to the server. The card and UPI fields exist only in this form: they are
 // checked here and never sent anywhere (docs/design/05, section 6).
-const formSchema = checkoutSchema
+const formSchema = checkoutFields
   .extend({
+    installation: z.boolean(),
+    installDate: z.string().optional(),
     cardNumber: z.string().optional(),
     expiry: z.string().optional(),
     cvv: z.string().optional(),
     upiId: z.string().optional(),
   })
   .superRefine((values, context) => {
+    const dateMessage = installDateError(values)
+    if (dateMessage) context.addIssue({ code: "custom", path: ["installDate"], message: dateMessage })
     const checks =
       values.paymentMethod === "card"
         ? ([
@@ -41,7 +49,9 @@ const formSchema = checkoutSchema
 type FormValues = z.infer<typeof formSchema>
 type Shortage = { productId: number; name: string; requested: number; available: number }
 
-export function CheckoutForm({ total, blocked }: { total: string; blocked: boolean }) {
+export function CheckoutForm({ subtotal, blocked }: { subtotal: number; blocked: boolean }) {
+  const { setChosen } = useInstallation()
+  const total = useDisplayTotal(subtotal)
   const router = useRouter()
   const [stage, setStage] = useState<"idle" | "processing" | "done">("idle")
   const [formError, setFormError] = useState<string | null>(null)
@@ -54,9 +64,10 @@ export function CheckoutForm({ total, blocked }: { total: string; blocked: boole
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: { paymentMethod: "card" },
+    defaultValues: { paymentMethod: "card", installation: false },
   })
   const method = useWatch({ control, name: "paymentMethod" })
+  const installation = useWatch({ control, name: "installation" })
   const busy = stage !== "idle"
 
   async function onSubmit(values: FormValues) {
@@ -72,6 +83,8 @@ export function CheckoutForm({ total, blocked }: { total: string; blocked: boole
         city: values.city,
         pincode: values.pincode,
         paymentMethod: values.paymentMethod,
+        installation: values.installation,
+        ...(values.installation && { installDate: values.installDate }),
       }
       const [response] = await Promise.all([
         fetch("/api/checkout", {
@@ -88,7 +101,7 @@ export function CheckoutForm({ total, blocked }: { total: string; blocked: boole
         const fields: Record<string, string> | undefined = data?.error?.fields
         if (fields) {
           for (const [name, message] of Object.entries(fields)) {
-            if (["name", "phone", "address", "city", "pincode", "paymentMethod"].includes(name)) {
+            if (["name", "phone", "address", "city", "pincode", "paymentMethod", "installation", "installDate"].includes(name)) {
               setError(name as keyof FormValues, { message })
             }
           }
@@ -167,8 +180,32 @@ export function CheckoutForm({ total, blocked }: { total: string; blocked: boole
         </div>
       </section>
 
+      <section aria-labelledby="installation-heading" className="flex flex-col gap-4">
+        <h2 id="installation-heading">2. Installation (optional)</h2>
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-input px-3 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50">
+          <input
+            type="checkbox"
+            className="size-4 accent-primary"
+            {...register("installation", { onChange: (event) => setChosen(event.target.checked) })}
+          />
+          Professional installation {formatRupees(INSTALLATION_FEE)}
+        </label>
+        {installation && (
+          <FormField
+            id="installDate"
+            label="Installation date"
+            type="date"
+            min={todayInKolkata()}
+            required
+            hint="Past dates are not available."
+            error={errors.installDate?.message}
+            {...register("installDate")}
+          />
+        )}
+      </section>
+
       <section aria-labelledby="payment-heading" className="flex flex-col gap-4">
-        <h2 id="payment-heading">2. Payment (demo only)</h2>
+        <h2 id="payment-heading">3. Payment (demo only)</h2>
         <fieldset className="flex gap-3">
           <legend className="sr-only">Payment method</legend>
           {(["card", "upi"] as const).map((option) => (

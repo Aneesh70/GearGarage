@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { formatCalendarDate, formatDate, formatRupees } from "@/lib/format"
+import { formatCalendarDate, formatDate, formatRupees, todayInKolkata } from "@/lib/format"
 
 describe("formatRupees", () => {
   it.each([
@@ -26,5 +26,13 @@ describe("formatDate", () => {
 describe("formatCalendarDate", () => {
   it("keeps the stored day for a date-only value", () => {
     expect(formatCalendarDate(new Date("2026-12-22T00:00:00Z"))).toBe("22 Dec 2026")
+  })
+})
+
+describe("todayInKolkata", () => {
+  it("is the Indian calendar day, not the UTC day", () => {
+    expect(todayInKolkata(new Date("2026-12-18T18:29:00Z"))).toBe("2026-12-18")
+    expect(todayInKolkata(new Date("2026-12-18T18:30:00Z"))).toBe("2026-12-19")
+    expect(todayInKolkata(new Date("2026-12-31T20:00:00Z"))).toBe("2027-01-01")
   })
 })

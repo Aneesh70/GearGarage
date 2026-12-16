@@ -19,6 +19,14 @@ export function formatDate(date: Date): string {
   return orderDate.format(date)
 }
 
+// Today's date in India as "YYYY-MM-DD". The project rule is that "today" is always the Indian day,
+// whatever time zone the server or the browser runs in. `now` is a parameter so tests can fix the clock.
+const indiaDay = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Kolkata" })
+
+export function todayInKolkata(now: Date = new Date()): string {
+  return indiaDay.format(now)
+}
+
 // A calendar date with no time (the `install_date` column): read in UTC so the day never shifts.
 const calendarDate = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
