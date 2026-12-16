@@ -138,8 +138,8 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 - [x] Export every Claude Code session with `/export` into `logs/`; remove keys and passwords
 - [x] Repository-wide secret scan (code, history, `logs/`)
 - [x] Re-run the seed script to reset demo data
-- [ ] Confirm the public URL, public repository, `CLAUDE.md`, `PLAN.md` and `logs/` are in place
-- [ ] Keep one note per phase on decisions made and the work the AI did
+- [x] Confirm the public URL, public repository, `CLAUDE.md`, `PLAN.md` and `logs/` are in place
+- [x] Keep one note per phase on decisions made and the work the AI did
 
 ## Phase 7: Demo preparation
 
