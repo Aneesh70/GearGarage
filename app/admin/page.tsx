@@ -2,8 +2,8 @@ import { redirect } from "next/navigation"
 
 import { requireAdmin } from "@/lib/auth/guards"
 
-// The dashboard comes later (O-5); until then the admin lands on the product list.
+// The admin lands on the dashboard.
 export default async function AdminHome() {
   await requireAdmin("/admin")
-  redirect("/admin/products")
+  redirect("/admin/dashboard")
 }

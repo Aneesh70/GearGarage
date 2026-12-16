@@ -14,6 +14,7 @@ type PageRule = { level: Level | "guest-only" }
 const ROUTES: Record<string, RouteRule> = {
   "admin/bundles/[id]/route.ts": { level: "admin", rateLimited: true },
   "admin/bundles/route.ts": { level: "admin", rateLimited: true },
+  "admin/dashboard/route.ts": { level: "admin" },
   "admin/orders/[id]/route.ts": { level: "admin" },
   "admin/orders/[id]/status/route.ts": { level: "admin", rateLimited: true },
   "admin/orders/route.ts": { level: "admin" },
@@ -57,6 +58,7 @@ const PAGES: Record<string, PageRule> = {
   "(shop)/products/(catalogue)/page.tsx": { level: "public" },
   "(shop)/products/[id]/page.tsx": { level: "public" },
   "admin/bundles/[id]/page.tsx": { level: "admin" },
+  "admin/dashboard/page.tsx": { level: "admin" },
   "admin/bundles/new/page.tsx": { level: "admin" },
   "admin/bundles/page.tsx": { level: "admin" },
   "admin/orders/[id]/page.tsx": { level: "admin" },
