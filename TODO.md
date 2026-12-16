@@ -106,7 +106,7 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 
 ## Phase 3: Tier 2 stretch features
 
-- [ ] S-1 Roles and private pages: audit every admin page and API, `/login?next=` redirects, user-scoped order queries (T-7, T-8, T-9)
+- [x] S-1 Roles and private pages: audit every admin page and API, `/login?next=` redirects, user-scoped order queries (T-7, T-8, T-9)
 - [ ] S-2 AI fit checker: server route, pre-filled saved vehicle, Yes or No plus one line using only the fit list, friendly fallback (T-13)
 - [ ] S-3 Reviews and ratings: buyer-only, one per product, average rating and count; AI summary at 3+ reviews, regenerated only when a review is added, labelled "AI-generated from customer reviews" (T-12)
 - [ ] S-4 Installation booking: Rs 299 option, date picker blocking past dates, `installation_fee` and `install_date` saved and shown in order details
