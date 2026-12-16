@@ -29,7 +29,7 @@ export function OrderSummary({ cart }: { cart: Cart }) {
           {misfits === 1 ? "1 item may not fit" : `${misfits} items may not fit`} your vehicle.
         </p>
       )}
-      <SummaryTotals subtotal={cart.subtotal} />
+      <SummaryTotals subtotal={cart.subtotal} discount={cart.bundleSaving} />
     </div>
   )
 }

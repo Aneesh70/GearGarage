@@ -3,8 +3,9 @@ import "server-only"
 import { randomBytes } from "node:crypto"
 
 import { ApiError } from "@/lib/api/errors"
+import { loadPricedBundles } from "@/lib/bundles"
 import { db } from "@/lib/db"
-import { cartSubtotal, INSTALLATION_FEE, orderTotal } from "@/lib/pricing"
+import { bundleSaving, cartSubtotal, INSTALLATION_FEE, orderTotal } from "@/lib/pricing"
 import type { CheckoutInput } from "@/lib/validation/checkout"
 
 // Display order number: GG- + (1000 + id), as in docs/design/05, section 6.
@@ -46,7 +47,11 @@ export async function placeOrder(userId: number, input: CheckoutInput): Promise<
     // and the date is only kept when installation was chosen (it is a calendar date, no time).
     const installationFee = input.installation ? INSTALLATION_FEE : 0
     const installDate = input.installation && input.installDate ? new Date(`${input.installDate}T00:00:00Z`) : null
-    const total = orderTotal({ subtotal, installationFee })
+    // Bundle saving (S-5): re-checked now against the lines being bought, so an item removed from the
+    // cart after adding the bundle gives no saving. It is stored as the order's discount.
+    const bought = new Map(lines.map(({ product, quantity }) => [product.id, quantity]))
+    const discount = bundleSaving(await loadPricedBundles(tx, userId), bought).total
+    const total = orderTotal({ subtotal, discount, installationFee })
 
     const order = await tx.order.create({
       data: {
@@ -54,7 +59,7 @@ export async function placeOrder(userId: number, input: CheckoutInput): Promise<
         subtotal,
         installationFee,
         installDate,
-        discount: 0,
+        discount,
         total,
         status: "placed",
         name: input.name,

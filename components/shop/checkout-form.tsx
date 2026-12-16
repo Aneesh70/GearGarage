@@ -49,9 +49,9 @@ const formSchema = checkoutFields
 type FormValues = z.infer<typeof formSchema>
 type Shortage = { productId: number; name: string; requested: number; available: number }
 
-export function CheckoutForm({ subtotal, blocked }: { subtotal: number; blocked: boolean }) {
+export function CheckoutForm({ subtotal, discount, blocked }: { subtotal: number; discount: number; blocked: boolean }) {
   const { setChosen } = useInstallation()
-  const total = useDisplayTotal(subtotal)
+  const total = useDisplayTotal(subtotal, discount)
   const router = useRouter()
   const [stage, setStage] = useState<"idle" | "processing" | "done">("idle")
   const [formError, setFormError] = useState<string | null>(null)

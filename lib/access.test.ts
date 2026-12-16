@@ -12,6 +12,8 @@ type RouteRule = { level: Level; rateLimited?: boolean }
 type PageRule = { level: Level | "guest-only" }
 
 const ROUTES: Record<string, RouteRule> = {
+  "admin/bundles/[id]/route.ts": { level: "admin", rateLimited: true },
+  "admin/bundles/route.ts": { level: "admin", rateLimited: true },
   "admin/orders/[id]/route.ts": { level: "admin" },
   "admin/orders/[id]/status/route.ts": { level: "admin", rateLimited: true },
   "admin/orders/route.ts": { level: "admin" },
@@ -24,6 +26,9 @@ const ROUTES: Record<string, RouteRule> = {
   "auth/logout/route.ts": { level: "user" },
   "auth/me/route.ts": { level: "public" },
   "auth/signup/route.ts": { level: "public", rateLimited: true },
+  "bundles/route.ts": { level: "public" },
+  "cart/bundles/[bundleId]/route.ts": { level: "user" },
+  "cart/bundles/route.ts": { level: "user" },
   "cart/[productId]/route.ts": { level: "user" },
   "cart/route.ts": { level: "user" },
   "checkout/route.ts": { level: "user", rateLimited: true },
@@ -40,6 +45,7 @@ const ROUTES: Record<string, RouteRule> = {
 const PAGES: Record<string, PageRule> = {
   "(auth)/login/page.tsx": { level: "guest-only" },
   "(auth)/signup/page.tsx": { level: "guest-only" },
+  "(shop)/bundles/page.tsx": { level: "public" },
   "(shop)/cart/page.tsx": { level: "user" },
   "(shop)/checkout/page.tsx": { level: "user" },
   "(shop)/checkout/success/[orderId]/page.tsx": { level: "user" },
@@ -48,6 +54,9 @@ const PAGES: Record<string, PageRule> = {
   "(shop)/orders/page.tsx": { level: "user" },
   "(shop)/products/(catalogue)/page.tsx": { level: "public" },
   "(shop)/products/[id]/page.tsx": { level: "public" },
+  "admin/bundles/[id]/page.tsx": { level: "admin" },
+  "admin/bundles/new/page.tsx": { level: "admin" },
+  "admin/bundles/page.tsx": { level: "admin" },
   "admin/orders/[id]/page.tsx": { level: "admin" },
   "admin/orders/page.tsx": { level: "admin" },
   "admin/page.tsx": { level: "admin" },

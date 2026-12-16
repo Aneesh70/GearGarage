@@ -110,7 +110,7 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 - [x] S-2 AI fit checker: server route, pre-filled saved vehicle, Yes or No plus one line using only the fit list, friendly fallback (T-13)
 - [x] S-3 Reviews and ratings: buyer-only, one per product, average rating and count; AI summary at 3+ reviews, regenerated only when a review is added, labelled "AI-generated from customer reviews" (T-12)
 - [x] S-4 Installation booking: Rs 299 option, date picker blocking past dates, `installation_fee` and `install_date` saved and shown in order details
-- [ ] S-5 Bundles: admin creates bundles priced below the item total, saving displayed, fit tag only if all items fit, adding to cart adds the items
+- [x] S-5 Bundles: admin creates bundles priced below the item total, saving displayed, fit tag only if all items fit, adding to cart adds the items
 - [ ] S-6 Use my location: Geolocation with Nominatim fills city and pincode; denial shows a message and leaves the form editable (T-14)
 - [ ] Redeploy and test on the live URL after each feature
 

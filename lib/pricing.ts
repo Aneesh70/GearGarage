@@ -10,9 +10,48 @@ export function cartSubtotal(lines: PricedLine[]): number {
 // Professional installation, once per order (step S-4 turns this on at checkout).
 export const INSTALLATION_FEE = 299
 
-// Hooks for later steps: `discount` is the bundle saving plus any coupon, `installationFee` is
-// INSTALLATION_FEE when installation is chosen. Until then checkout passes neither.
+// `discount` is the bundle saving plus any coupon, `installationFee` is INSTALLATION_FEE when
+// installation is chosen.
 export function orderTotal(parts: { subtotal: number; discount?: number; installationFee?: number }): number {
   const { subtotal, discount = 0, installationFee = 0 } = parts
   return Math.max(0, subtotal - discount + installationFee)
+}
+
+export type PricedBundle = {
+  id: number
+  // The bundle's own price for one set.
+  price: number
+  // How many sets of this bundle the shopper added.
+  quantity: number
+  items: { productId: number; price: number; quantity: number }[]
+}
+
+export type BundleSaving = { bundleId: number; sets: number; saving: number }
+
+// Saving of one set: what the items cost on their own minus the bundle price, never below 0
+// (a later price rise on an item must not turn the saving negative).
+export function setSaving(bundle: Pick<PricedBundle, "price" | "items">): number {
+  return Math.max(0, bundle.items.reduce((sum, item) => sum + item.price * item.quantity, 0) - bundle.price)
+}
+
+// The bundle saving of a cart (S-5). `available` is how many units of each product the cart can
+// really deliver (lines the shopper can buy, capped at stock). A bundle saves only for complete
+// sets still in the cart: remove an item and the saving for that bundle shrinks or disappears.
+// Bundles are taken in id order from one shared pool, so two bundles that contain the same product
+// cannot both claim the same unit.
+export function bundleSaving(bundles: PricedBundle[], available: Map<number, number>): { total: number; bundles: BundleSaving[] } {
+  const pool = new Map(available)
+  const result: BundleSaving[] = []
+  for (const bundle of [...bundles].sort((a, b) => a.id - b.id)) {
+    if (bundle.items.length === 0 || bundle.quantity < 1) continue
+    const sets = Math.min(
+      bundle.quantity,
+      ...bundle.items.map((item) => Math.floor((pool.get(item.productId) ?? 0) / item.quantity)),
+    )
+    if (sets > 0) {
+      for (const item of bundle.items) pool.set(item.productId, (pool.get(item.productId) ?? 0) - sets * item.quantity)
+    }
+    result.push({ bundleId: bundle.id, sets, saving: sets * setSaving(bundle) })
+  }
+  return { total: result.reduce((sum, row) => sum + row.saving, 0), bundles: result }
 }

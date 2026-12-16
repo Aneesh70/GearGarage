@@ -5,10 +5,11 @@ import { usePathname } from "next/navigation"
 
 import { cn } from "@/lib/utils"
 
-// Only the sections that exist so far (dashboard, bundles and coupons come in later steps).
+// Only the sections that exist so far (dashboard and coupons come in later steps).
 const LINKS = [
   { href: "/admin/products", label: "Products" },
   { href: "/admin/vehicles", label: "Vehicles" },
+  { href: "/admin/bundles", label: "Bundles" },
   { href: "/admin/orders", label: "Orders" },
 ]
 

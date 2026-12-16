@@ -5,6 +5,8 @@ import { db } from "@/lib/db"
 import { ORDER_DETAIL_SELECT } from "@/lib/orders"
 import { nextStatus, type OrderStatus } from "@/lib/order-status"
 import { ADMIN_LIST_LIMIT, type ProductInput } from "@/lib/validation/admin"
+import type { BundleInput } from "@/lib/validation/bundles"
+import { setSaving } from "@/lib/pricing"
 import type { VehicleType } from "@/lib/validation/garage"
 
 // ---------- Products (tables: products, product_fits) ----------
@@ -156,4 +158,81 @@ export async function advanceOrderStatus(id: number, to: OrderStatus): Promise<O
   const result = await db.order.updateMany({ where: { id, status: order.status }, data: { status: to } })
   if (result.count === 0) throw new ApiError("CONFLICT", "The order status just changed. Reload and try again.")
   return to
+}
+
+// ---------- Bundles (tables: bundles, bundle_items) ----------
+
+export async function listAdminBundles() {
+  const rows = await db.bundle.findMany({
+    orderBy: { id: "desc" },
+    take: ADMIN_LIST_LIMIT,
+    select: { id: true, name: true, bundlePrice: true, isActive: true, items: { select: { quantity: true, product: { select: { id: true, name: true, price: true } } } } },
+  })
+  return rows.map((row) => {
+    const items = row.items.map((item) => ({ productId: item.product.id, name: item.product.name, price: item.product.price, quantity: item.quantity }))
+    const itemTotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
+    return { id: row.id, name: row.name, price: row.bundlePrice, isActive: row.isActive, items, itemTotal, saving: setSaving({ price: row.bundlePrice, items }) }
+  })
+}
+
+export async function getAdminBundle(id: number) {
+  const row = await db.bundle.findUnique({
+    where: { id },
+    select: { id: true, name: true, bundlePrice: true, isActive: true, items: { select: { productId: true, quantity: true } } },
+  })
+  if (!row) return null
+  return { id: row.id, name: row.name, price: row.bundlePrice, isActive: row.isActive, items: row.items.sort((a, b) => a.productId - b.productId) }
+}
+
+// The products an admin can put in a bundle (active ones, with the price the saving is based on).
+export async function listBundleProductChoices() {
+  return db.product.findMany({ where: { isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true, price: true } })
+}
+
+// Creates (id = null) or updates a bundle and replaces its items in one transaction. Every item must
+// be an active product, and the price must be below what the items cost on their own (the browser
+// sends neither the total nor the saving). Writes: bundles, bundle_items.
+export async function saveBundle(id: number | null, input: BundleInput): Promise<number> {
+  return db.$transaction(async (tx) => {
+    const products = await tx.product.findMany({
+      where: { id: { in: input.items.map((item) => item.productId) }, isActive: true },
+      select: { id: true, price: true },
+    })
+    if (products.length !== input.items.length) {
+      throw new ApiError("VALIDATION", "Every item must be an existing, active product", {
+        fields: { items: "Every item must be an existing, active product" },
+      })
+    }
+    const price = new Map(products.map((product) => [product.id, product.price]))
+    const itemTotal = input.items.reduce((sum, item) => sum + price.get(item.productId)! * item.quantity, 0)
+    if (input.price >= itemTotal) {
+      const message = `Bundle price must be lower than the item total (Rs ${itemTotal})`
+      throw new ApiError("VALIDATION", message, { fields: { price: message } })
+    }
+
+    const data = { name: input.name, bundlePrice: input.price, isActive: input.isActive }
+    let bundleId: number
+    if (id === null) {
+      bundleId = (await tx.bundle.create({ data, select: { id: true } })).id
+    } else {
+      if (!(await tx.bundle.findUnique({ where: { id }, select: { id: true } }))) throw new ApiError("NOT_FOUND", "Bundle not found")
+      await tx.bundle.update({ where: { id }, data })
+      bundleId = id
+      await tx.bundleItem.deleteMany({ where: { bundleId } })
+    }
+    await tx.bundleItem.createMany({ data: input.items.map((item) => ({ bundleId, productId: item.productId, quantity: item.quantity })) })
+    return bundleId
+  })
+}
+
+export async function setBundleActive(id: number, isActive: boolean): Promise<void> {
+  const result = await db.bundle.updateMany({ where: { id }, data: { isActive } })
+  if (result.count === 0) throw new ApiError("NOT_FOUND", "Bundle not found")
+}
+
+// Orders never point at a bundle (they store the saving as `discount`), so a bundle can be deleted
+// outright; carts that held it lose the reminder (cascade) but keep their item lines.
+export async function deleteBundle(id: number): Promise<void> {
+  const result = await db.bundle.deleteMany({ where: { id } })
+  if (result.count === 0) throw new ApiError("NOT_FOUND", "Bundle not found")
 }

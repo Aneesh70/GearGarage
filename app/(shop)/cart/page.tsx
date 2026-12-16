@@ -2,6 +2,7 @@ import { AlertTriangle } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import { CartBundles } from "@/components/shop/cart-bundles"
 import { CartLine } from "@/components/shop/cart-line"
 import { buttonVariants } from "@/components/ui/button"
 import { requireUser } from "@/lib/auth/guards"
@@ -69,11 +70,14 @@ export default async function CartPage() {
       )}
 
       <div className="grid gap-8 md:grid-cols-[1fr_20rem] lg:grid-cols-[1fr_22rem]">
-        <ul className="flex flex-col gap-3">
-          {cart.lines.map((line) => (
-            <CartLine key={line.productId} line={line} vehicleLabel={label} />
-          ))}
-        </ul>
+        <div>
+          <CartBundles bundles={cart.bundles} />
+          <ul className="flex flex-col gap-3">
+            {cart.lines.map((line) => (
+              <CartLine key={line.productId} line={line} vehicleLabel={label} />
+            ))}
+          </ul>
+        </div>
 
         <aside aria-labelledby="summary-heading" className="hidden h-fit rounded-lg border border-border bg-surface p-4 md:block">
           <h2 id="summary-heading" className="mb-4">
@@ -84,10 +88,16 @@ export default async function CartPage() {
               <dt>Subtotal</dt>
               <dd className="tabular">{formatRupees(cart.subtotal)}</dd>
             </div>
+            {cart.bundleSaving > 0 && (
+              <div className="flex justify-between text-success">
+                <dt>Bundle saving</dt>
+                <dd className="tabular">-{formatRupees(cart.bundleSaving)}</dd>
+              </div>
+            )}
             <p className="text-muted-foreground">Installation (optional) can be added at checkout.</p>
             <div className="mt-2 flex justify-between border-t border-border pt-3 text-base font-semibold">
               <dt>Total</dt>
-              <dd className="tabular">{formatRupees(cart.subtotal)}</dd>
+              <dd className="tabular">{formatRupees(cart.total)}</dd>
             </div>
           </dl>
           {hasUnavailable && (
@@ -103,7 +113,7 @@ export default async function CartPage() {
       >
         <div>
           <p className="text-xs text-muted-foreground">Total</p>
-          <p className="tabular text-lg font-semibold">{formatRupees(cart.subtotal)}</p>
+          <p className="tabular text-lg font-semibold">{formatRupees(cart.total)}</p>
         </div>
         <div className="flex-1">{checkout}</div>
       </div>

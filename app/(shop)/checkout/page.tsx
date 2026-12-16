@@ -53,7 +53,7 @@ export default async function CheckoutPage() {
           <summary className="flex min-h-11 cursor-pointer items-center justify-between px-4 py-2 font-medium">
             <span>Order summary</span>
             <span className="tabular">
-              <LiveTotal subtotal={cart.subtotal} />
+              <LiveTotal subtotal={cart.subtotal} discount={cart.bundleSaving} />
             </span>
           </summary>
           <div className="border-t border-border p-4">
@@ -62,7 +62,7 @@ export default async function CheckoutPage() {
         </details>
 
         <div className="grid gap-8 md:grid-cols-[1fr_20rem] lg:grid-cols-[1fr_24rem]">
-          <CheckoutForm subtotal={cart.subtotal} blocked={blocked} />
+          <CheckoutForm subtotal={cart.subtotal} discount={cart.bundleSaving} blocked={blocked} />
           <aside aria-labelledby="summary-heading" className="hidden h-fit rounded-lg border border-border bg-surface p-4 md:block">
             <h2 id="summary-heading" className="mb-4">
               Order summary

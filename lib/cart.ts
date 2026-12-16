@@ -1,9 +1,10 @@
 import "server-only"
 
 import { ApiError } from "@/lib/api/errors"
+import { loadPricedBundles } from "@/lib/bundles"
 import { db } from "@/lib/db"
 import { fitState, getFitSet, type FitState } from "@/lib/fit"
-import { cartSubtotal } from "@/lib/pricing"
+import { bundleSaving as computeBundleSaving, cartSubtotal } from "@/lib/pricing"
 
 export type CartLine = {
   productId: number
@@ -18,10 +19,26 @@ export type CartLine = {
   fit: FitState
 }
 
+// A bundle the shopper added. `sets` is how many complete sets the cart still holds; the saving
+// only counts those (the shopper may have removed an item since).
+export type CartBundleInfo = {
+  id: number
+  name: string
+  quantity: number
+  sets: number
+  saving: number
+  complete: boolean
+}
+
 export type Cart = {
   lines: CartLine[]
   itemCount: number
   subtotal: number
+  bundles: CartBundleInfo[]
+  // Total bundle saving, from lib/pricing.ts.
+  bundleSaving: number
+  // subtotal minus the bundle saving (installation is added at checkout).
+  total: number
 }
 
 export async function getCart(userId: number, vehicleId: number | null): Promise<Cart> {
@@ -53,7 +70,25 @@ export async function getCart(userId: number, vehicleId: number | null): Promise
   const subtotal = cartSubtotal(
     lines.filter((line) => line.available).map((line) => ({ price: line.price, quantity: Math.min(line.quantity, line.stock) })),
   )
-  return { lines, itemCount: lines.reduce((sum, line) => sum + line.quantity, 0), subtotal }
+
+  // The units the cart can really deliver: buyable lines, capped at stock.
+  const available = new Map(lines.filter((line) => line.available).map((line) => [line.productId, Math.min(line.quantity, line.stock)]))
+  const priced = await loadPricedBundles(db, userId)
+  const saved = computeBundleSaving(priced, available)
+  const bundles: CartBundleInfo[] = priced.map((bundle) => {
+    const result = saved.bundles.find((row) => row.bundleId === bundle.id)
+    const sets = result?.sets ?? 0
+    return { id: bundle.id, name: bundle.name, quantity: bundle.quantity, sets, saving: result?.saving ?? 0, complete: sets >= bundle.quantity }
+  })
+
+  return {
+    lines,
+    itemCount: lines.reduce((sum, line) => sum + line.quantity, 0),
+    subtotal,
+    bundles,
+    bundleSaving: saved.total,
+    total: Math.max(0, subtotal - saved.total),
+  }
 }
 
 export async function getCartCount(userId: number): Promise<number> {

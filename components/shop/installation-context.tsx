@@ -22,25 +22,32 @@ export function useInstallation() {
 }
 
 // The total as the page shows it right now, formatted: subtotal plus the fee when chosen.
-export function useDisplayTotal(subtotal: number): string {
+export function useDisplayTotal(subtotal: number, discount = 0): string {
   const { chosen } = useInstallation()
-  return formatRupees(orderTotal({ subtotal, installationFee: chosen ? INSTALLATION_FEE : 0 }))
+  return formatRupees(orderTotal({ subtotal, discount, installationFee: chosen ? INSTALLATION_FEE : 0 }))
 }
 
-export function LiveTotal({ subtotal }: { subtotal: number }) {
-  return <>{useDisplayTotal(subtotal)}</>
+export function LiveTotal({ subtotal, discount = 0 }: { subtotal: number; discount?: number }) {
+  return <>{useDisplayTotal(subtotal, discount)}</>
 }
 
-// The Installation row (only when chosen) and the Total row of the order summary.
-export function SummaryTotals({ subtotal }: { subtotal: number }) {
+// Subtotal, the bundle saving (when there is one), the Installation row (only when chosen) and the
+// Total row of the order summary.
+export function SummaryTotals({ subtotal, discount = 0 }: { subtotal: number; discount?: number }) {
   const { chosen } = useInstallation()
-  const total = useDisplayTotal(subtotal)
+  const total = useDisplayTotal(subtotal, discount)
   return (
     <dl className="flex flex-col gap-2 border-t border-border pt-3">
       <div className="flex justify-between">
         <dt>Subtotal</dt>
         <dd className="tabular">{formatRupees(subtotal)}</dd>
       </div>
+      {discount > 0 && (
+        <div className="flex justify-between text-success">
+          <dt>Bundle saving</dt>
+          <dd className="tabular">-{formatRupees(discount)}</dd>
+        </div>
+      )}
       {chosen && (
         <div className="flex justify-between">
           <dt>Installation</dt>
