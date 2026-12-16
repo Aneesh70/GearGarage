@@ -1,4 +1,3 @@
-import { AlertTriangle } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 
@@ -10,6 +9,8 @@ import { getCart } from "@/lib/cart"
 import { formatRupees } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { vehicleLabel } from "@/lib/vehicle-label"
+import { FitWarningBanner } from "@/components/shop/fit-warning-banner"
+import { misfitLines } from "@/lib/fit-warnings"
 import { getActiveVehicle } from "@/lib/vehicles"
 
 export const metadata: Metadata = { title: "Your cart" }
@@ -35,7 +36,7 @@ export default async function CartPage() {
   }
 
   const hasUnavailable = cart.lines.some((line) => !line.available)
-  const misfits = cart.lines.filter((line) => line.available && line.fit === "no-fit").length
+  const misfits = misfitLines(cart.lines).length
 
   const checkout = hasUnavailable ? (
     <span
@@ -59,15 +60,7 @@ export default async function CartPage() {
         </span>
       </h1>
 
-      {misfits > 0 && label && (
-        <div role="note" className="mb-4 flex gap-3 rounded-lg border border-warning/50 bg-warning/10 p-3 text-sm">
-          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden="true" />
-          <p>
-            {misfits === 1 ? "1 item in your cart does" : `${misfits} items in your cart do`} not fit your {label}.
-            You can still buy {misfits === 1 ? "it" : "them"}, but check the compatible vehicles first.
-          </p>
-        </div>
-      )}
+      {label && <FitWarningBanner count={misfits} vehicleLabel={label} />}
 
       <div className="grid gap-8 md:grid-cols-[1fr_20rem] lg:grid-cols-[1fr_22rem]">
         <div>

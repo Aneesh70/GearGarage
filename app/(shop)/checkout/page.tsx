@@ -9,6 +9,9 @@ import { requireUser } from "@/lib/auth/guards"
 import { getCart } from "@/lib/cart"
 import { cn } from "@/lib/utils"
 import { getActiveVehicle } from "@/lib/vehicles"
+import { FitWarningBanner } from "@/components/shop/fit-warning-banner"
+import { misfitLines } from "@/lib/fit-warnings"
+import { vehicleLabel } from "@/lib/vehicle-label"
 
 export const metadata: Metadata = { title: "Checkout" }
 
@@ -30,6 +33,8 @@ export default async function CheckoutPage() {
   }
 
   const blocked = cart.lines.some((line) => !line.available)
+  const label = vehicle ? vehicleLabel(vehicle) : null
+  const misfits = misfitLines(cart.lines)
 
   return (
     <InstallationProvider>
@@ -49,6 +54,10 @@ export default async function CheckoutPage() {
           </p>
         )}
 
+        {label && (
+          <FitWarningBanner count={misfits.length} vehicleLabel={label} names={misfits.map((line) => line.name)} showEditCart />
+        )}
+
         <details className="mb-6 rounded-lg border border-border bg-surface md:hidden">
           <summary className="flex min-h-11 cursor-pointer items-center justify-between px-4 py-2 font-medium">
             <span>Order summary</span>
@@ -57,7 +66,7 @@ export default async function CheckoutPage() {
             </span>
           </summary>
           <div className="border-t border-border p-4">
-            <OrderSummary cart={cart} />
+            <OrderSummary cart={cart} vehicleLabel={label} />
           </div>
         </details>
 
@@ -67,7 +76,7 @@ export default async function CheckoutPage() {
             <h2 id="summary-heading" className="mb-4">
               Order summary
             </h2>
-            <OrderSummary cart={cart} />
+            <OrderSummary cart={cart} vehicleLabel={label} />
           </aside>
         </div>
       </div>

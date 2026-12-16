@@ -118,7 +118,7 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 
 - [x] O-1 Multi-vehicle garage with header switcher
 - [x] O-2 Vehicle-first homepage hero
-- [ ] O-3 Fit warning in cart and checkout
+- [x] O-3 Fit warning in cart and checkout
 - [ ] O-4 Low-stock and out-of-stock states (Add to cart disabled at zero stock)
 - [ ] O-5 Admin dashboard: revenue, order count, top 5 products, low-stock list
 - [ ] O-6 AI product description writer in the admin form
