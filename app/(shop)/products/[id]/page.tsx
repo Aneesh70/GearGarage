@@ -7,6 +7,7 @@ import { notFound } from "next/navigation"
 import { cache } from "react"
 
 import { AddToCart } from "@/components/shop/add-to-cart"
+import { FitChecker } from "@/components/shop/fit-checker"
 import { getSessionUser } from "@/lib/auth/session"
 import { formatRupees } from "@/lib/format"
 import { getProduct } from "@/lib/products"
@@ -104,6 +105,8 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
               Add your vehicle to see parts that fit.
             </Link>
           )}
+
+          <FitChecker productId={product.id} vehicle={vehicle ? { id: vehicle.id, label: vehicleLabel(vehicle) } : null} />
 
           <p
             className={
