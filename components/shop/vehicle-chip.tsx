@@ -3,6 +3,7 @@
 import { Bike, Car, ChevronDown } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { useState } from "react"
 import { toast } from "sonner"
 
 import {
@@ -31,6 +32,7 @@ const itemClass = "min-h-11 px-2 text-sm"
 
 export function VehicleChip({ active, garage }: VehicleChipProps) {
   const router = useRouter()
+  const [switching, setSwitching] = useState(false)
   const Icon = active?.type === "bike" ? Bike : Car
 
   // Visitors (and users with an empty garage) go to the place where a vehicle is chosen.
@@ -44,7 +46,8 @@ export function VehicleChip({ active, garage }: VehicleChipProps) {
   }
 
   async function switchTo(value: string) {
-    if (Number(value) === active?.id) return
+    if (switching || Number(value) === active?.id) return
+    setSwitching(true)
     try {
       const response = await fetch(`/api/garage/${value}`, {
         method: "PATCH",
@@ -57,6 +60,8 @@ export function VehicleChip({ active, garage }: VehicleChipProps) {
       router.refresh()
     } catch {
       toast.error("Could not switch vehicle. Please try again.")
+    } finally {
+      setSwitching(false)
     }
   }
 
@@ -74,13 +79,16 @@ export function VehicleChip({ active, garage }: VehicleChipProps) {
         <DropdownMenuRadioGroup value={active ? String(active.id) : ""} onValueChange={switchTo}>
           <DropdownMenuLabel>Your garage</DropdownMenuLabel>
           {garage.map((vehicle) => (
-            <DropdownMenuRadioItem key={vehicle.id} value={String(vehicle.id)} className="min-h-11 text-sm">
+            <DropdownMenuRadioItem key={vehicle.id} value={String(vehicle.id)} closeOnClick className="min-h-11 text-sm">
               {vehicle.type === "bike" ? (
                 <Bike className="size-4 text-muted-foreground" aria-hidden="true" />
               ) : (
                 <Car className="size-4 text-muted-foreground" aria-hidden="true" />
               )}
-              <span className="truncate">{vehicleLabel(vehicle)}</span>
+              <span className="truncate">
+                <span className="sr-only">{vehicle.type === "bike" ? "Bike: " : "Car: "}</span>
+                {vehicleLabel(vehicle)}
+              </span>
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

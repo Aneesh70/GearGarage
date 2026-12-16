@@ -48,7 +48,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
         <h1 className="text-2xl font-semibold">
           Products <span className="tabular text-muted-foreground">({list.total})</span>
         </h1>
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <div className="md:hidden">
             <MobileFilters activeCount={activeFilters}>
               <CatalogueFilters query={query} hasVehicle={vehicle !== null} idPrefix="m" />

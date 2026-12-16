@@ -86,6 +86,7 @@ Phase notes:
 | 4.8 | O-8 AI shopping assistant (only if time remains) | Replies use only real products |
 
 Phase notes:
+- 4.1 O-1 multi-vehicle garage and switcher verified and polished locally, awaiting approval and deploy. Decisions: the feature existed from step 2.3, so the checks came first and only real faults were fixed. Found and fixed: a 6 px sideways scroll at 320 px on the catalogue when a filter is active (the sort row could not shrink). Polish: no double request while a switch is in flight; menu items spoken as "Car: ..." or "Bike: ...". Added 6 unit tests for switching and removing. AI did: the API, data, browser and keyboard checks and the fixes. Owner to explain: why switching turns the others off first (one active vehicle per user, enforced by the database), and what happens to the active vehicle when it is removed. Deployed and checked live. One more defect found only on the live check and fixed: the switcher menu stayed open after a pick (needed `closeOnClick`), so a second switch needed two clicks.
 
 ## Phase 5: Quality
 

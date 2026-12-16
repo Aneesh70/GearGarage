@@ -116,7 +116,7 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 
 ## Phase 4: Tier 3 enhancements (in priority order, after Tier 2)
 
-- [ ] O-1 Multi-vehicle garage with header switcher
+- [x] O-1 Multi-vehicle garage with header switcher
 - [ ] O-2 Vehicle-first homepage hero
 - [ ] O-3 Fit warning in cart and checkout
 - [ ] O-4 Low-stock and out-of-stock states (Add to cart disabled at zero stock)

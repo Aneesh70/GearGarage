@@ -18,7 +18,7 @@ export function SortSelect({ value }: { value: CatalogueQuery["sort"] }) {
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 items-center gap-2">
       <label htmlFor="sort" className="text-sm text-muted-foreground">
         Sort
       </label>
@@ -26,7 +26,7 @@ export function SortSelect({ value }: { value: CatalogueQuery["sort"] }) {
         id="sort"
         value={value}
         onChange={(event) => change(event.target.value)}
-        className="h-11 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+        className="h-11 min-w-0 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
       >
         {SORTS.map((sort) => (
           <option key={sort} value={sort}>
