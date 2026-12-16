@@ -98,6 +98,7 @@ Phase notes:
 - 5.3 test plan T-1 to T-14 run on the live URL, all Pass, approved. Decisions: results recorded in the PRD test table; test data removed row by row; T-13 used a one-off deploy without the AI key. AI did: the test scripts, run and cleanup. Owner to explain: how each of T-3, T-7, T-8 and T-11 is enforced on the server. Noted: live AI calls sometimes time out and show the fallback.
 - 5.4 fixes: none needed, all 14 tests passed in 5.3.
 - 6.1 README written and approved. Decisions: demo logins published as the release checklist asks; only built features listed; diagram generated from the schema. AI did: the draft and checks. Owner to explain: the ER diagram.
+- 6.2 session logs written to `logs/` and approved. Decisions: built from the saved records, not `/export`; command output left out; secrets and personal details removed. AI did: the conversion and checks. Owner to explain: why secrets never go in the repository.
 
 ## Phase 5: Quality
 

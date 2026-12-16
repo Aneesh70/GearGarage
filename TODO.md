@@ -135,7 +135,7 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 ## Phase 6: Release
 
 - [x] `README.md`: live URL, tech stack, database, extras, demo logins, ER diagram, test list (10+ checks with Pass or Fail)
-- [ ] Export every Claude Code session with `/export` into `logs/`; remove keys and passwords
+- [x] Export every Claude Code session with `/export` into `logs/`; remove keys and passwords
 - [ ] Repository-wide secret scan (code, history, `logs/`)
 - [ ] Re-run the seed script to reset demo data
 - [ ] Confirm the public URL, public repository, `CLAUDE.md`, `PLAN.md` and `logs/` are in place
