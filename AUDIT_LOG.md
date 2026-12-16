@@ -365,3 +365,4 @@ Append-only record of every decision and every file change made by Claude Code i
 | A-348 | 2026-12-16 | State change | Cleanup of live test data | Test order, account and product deleted, stock of product 1 restored; comparison with the earlier snapshot differs only in that product's `updated_at`. Temporary scripts deleted. Order, account and product id numbers have advanced. |
 | A-349 | 2026-12-16 | Edit | `GearGarage PRD.md` test table | Result column filled for T-1 to T-14, all Pass. |
 | A-350 | 2026-12-16 | Edit | `TODO.md` | Ticked the full test plan line, as approved. |
+| A-351 | 2026-12-16 | State change | Git commit and push to `main` | Step 5.3 committed and pushed at the user's request. Secret scan before the push: no `.env` value in any trackable file, `.env` not tracked. |
