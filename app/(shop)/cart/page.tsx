@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 import { vehicleLabel } from "@/lib/vehicle-label"
 import { FitWarningBanner } from "@/components/shop/fit-warning-banner"
 import { misfitLines } from "@/lib/fit-warnings"
+import { isOverStock } from "@/lib/stock"
 import { getActiveVehicle } from "@/lib/vehicles"
 
 export const metadata: Metadata = { title: "Your cart" }
@@ -35,10 +36,10 @@ export default async function CartPage() {
     )
   }
 
-  const hasUnavailable = cart.lines.some((line) => !line.available)
+  const needsAttention = cart.lines.some((line) => !line.available || isOverStock(line))
   const misfits = misfitLines(cart.lines).length
 
-  const checkout = hasUnavailable ? (
+  const checkout = needsAttention ? (
     <span
       aria-disabled="true"
       className={cn(buttonVariants(), "h-11 w-full cursor-not-allowed justify-center opacity-50")}
@@ -93,8 +94,8 @@ export default async function CartPage() {
               <dd className="tabular">{formatRupees(cart.total)}</dd>
             </div>
           </dl>
-          {hasUnavailable && (
-            <p className="mt-3 text-sm text-destructive">Remove unavailable items to continue.</p>
+          {needsAttention && (
+            <p className="mt-3 text-sm text-destructive">Fix the items marked in your cart to continue.</p>
           )}
           <div className="mt-4">{checkout}</div>
         </aside>

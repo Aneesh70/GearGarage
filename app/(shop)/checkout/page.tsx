@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 import { getActiveVehicle } from "@/lib/vehicles"
 import { FitWarningBanner } from "@/components/shop/fit-warning-banner"
 import { misfitLines } from "@/lib/fit-warnings"
+import { isOverStock } from "@/lib/stock"
 import { vehicleLabel } from "@/lib/vehicle-label"
 
 export const metadata: Metadata = { title: "Checkout" }
@@ -32,7 +33,7 @@ export default async function CheckoutPage() {
     )
   }
 
-  const blocked = cart.lines.some((line) => !line.available)
+  const blocked = cart.lines.some((line) => !line.available || isOverStock(line))
   const label = vehicle ? vehicleLabel(vehicle) : null
   const misfits = misfitLines(cart.lines)
 
@@ -46,7 +47,7 @@ export default async function CheckoutPage() {
 
         {blocked && (
           <p role="alert" className="mb-6 rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
-            Some items in your cart are no longer available.{" "}
+            Some items in your cart are sold out, unavailable or short of stock.{" "}
             <Link href="/cart" className="underline">
               Update cart
             </Link>{" "}

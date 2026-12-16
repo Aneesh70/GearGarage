@@ -11,6 +11,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import type { CartLine as CartLineData } from "@/lib/cart"
 import { formatRupees } from "@/lib/format"
+import { isOverStock } from "@/lib/stock"
 import { CATEGORY_LABELS } from "@/lib/validation/catalogue"
 
 type CartLineProps = {
@@ -68,8 +69,26 @@ export function CartLine({ line, vehicleLabel }: CartLineProps) {
         {!line.available && (
           <p className="flex items-center gap-1.5 text-sm text-destructive">
             <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
-            No longer available. Remove it to continue.
+            {line.soldOut ? "Out of stock. Remove it to continue." : "No longer available. Remove it to continue."}
           </p>
+        )}
+        {isOverStock(line) && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-warning">
+            <p className="flex items-center gap-1.5">
+              <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
+              You asked for {line.quantity}, but only {line.stock} {line.stock === 1 ? "is" : "are"} left.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 text-foreground"
+              disabled={busy}
+              aria-label={`Set quantity of ${line.name} to ${line.stock}`}
+              onClick={() => call("PATCH", { quantity: line.stock }, "Quantity updated")}
+            >
+              Set to {line.stock}
+            </Button>
+          </div>
         )}
         {line.available && line.fit === "no-fit" && vehicleLabel && (
           <p className="flex items-center gap-1.5 text-sm text-warning">
@@ -116,7 +135,7 @@ export function CartLine({ line, vehicleLabel }: CartLineProps) {
           >
             Remove
           </Button>
-          {line.available && shown >= line.stock && (
+          {line.available && !isOverStock(line) && shown >= line.stock && (
             <p className="text-sm text-muted-foreground">Only {line.stock} available</p>
           )}
         </div>

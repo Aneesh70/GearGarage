@@ -16,6 +16,8 @@ export type CartLine = {
   quantity: number
   // false when the product was hidden or sold out after it was added.
   available: boolean
+  // Still listed, but no units left.
+  soldOut: boolean
   fit: FitState
 }
 
@@ -63,6 +65,7 @@ export async function getCart(userId: number, vehicleId: number | null): Promise
     imageUrl: product.imageUrl,
     quantity,
     available: product.isActive && product.stock > 0,
+    soldOut: product.isActive && product.stock <= 0,
     fit: fitState(product.id, fitSet, vehicleId),
   }))
 

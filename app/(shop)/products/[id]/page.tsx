@@ -14,7 +14,9 @@ import { getSessionUser } from "@/lib/auth/session"
 import { formatRupees } from "@/lib/format"
 import { getProduct } from "@/lib/products"
 import { getReviewData } from "@/lib/reviews"
+import { hasRequestedNotify } from "@/lib/notify"
 import { stockStatus } from "@/lib/stock"
+import { NotifyMe } from "@/components/shop/notify-me"
 import { vehicleLabel } from "@/lib/vehicle-label"
 import { getActiveVehicle } from "@/lib/vehicles"
 import { CATEGORY_LABELS } from "@/lib/validation/catalogue"
@@ -42,6 +44,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
   const user = await getSessionUser()
   const category = CATEGORY_LABELS[product.category]
   const stock = stockStatus(product.stock)
+  const alreadyRequested = stock === "out" && user !== null && (await hasRequestedNotify(user.id, product.id))
   const reviewData = await getReviewData(product.id, user?.id ?? null)
 
   return (
@@ -126,6 +129,9 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
           </p>
 
           <AddToCart productId={product.id} stock={product.stock} price={product.price} isLoggedIn={user !== null} />
+          {stock === "out" && (
+            <NotifyMe productId={product.id} isLoggedIn={user !== null} alreadyRequested={alreadyRequested} />
+          )}
         </div>
       </div>
 

@@ -31,6 +31,7 @@ const ROUTES: Record<string, RouteRule> = {
   "cart/bundles/route.ts": { level: "user" },
   "cart/[productId]/route.ts": { level: "user" },
   "cart/route.ts": { level: "user" },
+  "notify/[productId]/route.ts": { level: "user", rateLimited: true },
   "checkout/route.ts": { level: "user", rateLimited: true },
   "geocode/route.ts": { level: "user", rateLimited: true },
   "garage/[vehicleId]/route.ts": { level: "user" },
