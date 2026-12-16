@@ -38,7 +38,7 @@ export function BundleCard({ bundle, isLoggedIn, vehicleLabel, headingLevel: Hea
           <li key={item.productId} className="flex items-center gap-3 sm:flex-col sm:items-start">
             <Link
               href={`/products/${item.productId}`}
-              className="relative block size-16 shrink-0 overflow-hidden rounded-md bg-surface-raised sm:aspect-[4/3] sm:h-auto sm:w-full"
+              className="relative block size-16 shrink-0 overflow-hidden rounded-md bg-surface-raised sm:aspect-[4/3] sm:h-auto sm:min-h-11 sm:w-full"
             >
               <Image
                 src={item.imageUrl}
@@ -50,8 +50,8 @@ export function BundleCard({ bundle, isLoggedIn, vehicleLabel, headingLevel: Hea
               />
             </Link>
             <div className="min-w-0 text-sm">
-              <Link href={`/products/${item.productId}`} className="line-clamp-2 font-medium hover:underline">
-                {item.name}
+              <Link href={`/products/${item.productId}`} className="flex min-h-11 items-center font-medium hover:underline">
+                <span className="line-clamp-2">{item.name}</span>
               </Link>
               <p className="tabular text-muted-foreground">
                 {item.quantity > 1 ? `${item.quantity} x ` : ""}

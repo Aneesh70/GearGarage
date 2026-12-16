@@ -40,11 +40,11 @@ async function Content({ userId }: { userId: number }) {
         <ul className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {entries.map((entry) =>
             entry.isActive ? (
-              <ProductCard key={entry.id} product={entry} footer={<WishlistRemove productId={entry.id} name={entry.name} />} />
+              <ProductCard key={entry.id} product={entry} headingLevel="h2" footer={<WishlistRemove productId={entry.id} name={entry.name} />} />
             ) : (
               <li key={entry.id} className="flex flex-col justify-between rounded-lg border border-border bg-surface">
                 <div className="p-3">
-                  <h3 className="line-clamp-2 text-sm font-medium">{entry.name}</h3>
+                  <h2 className="line-clamp-2 text-sm font-medium">{entry.name}</h2>
                   <p className="text-sm text-muted-foreground">No longer available</p>
                 </div>
                 <WishlistRemove productId={entry.id} name={entry.name} />

@@ -57,13 +57,13 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
       <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
         <ol className="flex flex-wrap items-center gap-x-2">
           <li>
-            <Link href="/" className="hover:text-foreground">
+            <Link href="/" className="inline-flex min-h-11 min-w-11 items-center hover:text-foreground">
               Home
             </Link>
           </li>
           <li aria-hidden="true">/</li>
           <li>
-            <Link href={`/products?category=${product.category}`} className="hover:text-foreground">
+            <Link href={`/products?category=${product.category}`} className="inline-flex min-h-11 min-w-11 items-center hover:text-foreground">
               {category}
             </Link>
           </li>
@@ -153,7 +153,12 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
         {product.isUniversal ? (
           <p className="text-muted-foreground">Universal fit: works with any vehicle.</p>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-border">
+          <div
+            role="group"
+            aria-label="Vehicles this part fits"
+            tabIndex={0}
+            className="overflow-x-auto rounded-lg border border-border outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
             <table className="w-full min-w-[28rem] text-left text-sm">
               <thead className="bg-surface text-muted-foreground">
                 <tr>

@@ -9,7 +9,14 @@ import type { ProductCardData } from "@/lib/products"
 import { stockStatus } from "@/lib/stock"
 import { CATEGORY_LABELS } from "@/lib/validation/catalogue"
 
-export function ProductCard({ product, footer }: { product: ProductCardData; footer?: ReactNode }) {
+type Props = {
+  product: ProductCardData
+  footer?: ReactNode
+  // h2 where the card list sits directly under the page heading.
+  headingLevel?: "h2" | "h3"
+}
+
+export function ProductCard({ product, footer, headingLevel: Heading = "h3" }: Props) {
   const category = CATEGORY_LABELS[product.category]
   const stock = stockStatus(product.stock)
 
@@ -45,7 +52,7 @@ export function ProductCard({ product, footer }: { product: ProductCardData; foo
               Fits your vehicle
             </span>
           )}
-          <h3 className="line-clamp-2 text-sm font-medium">{product.name}</h3>
+          <Heading className="line-clamp-2 text-sm font-medium">{product.name}</Heading>
           <p className="text-xs text-muted-foreground">{category}</p>
           <p className="tabular mt-auto pt-1 text-base font-semibold">{formatRupees(product.price)}</p>
         </div>

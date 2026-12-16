@@ -28,7 +28,7 @@ export function Logo({ className }: { className?: string }) {
     <Link
       href="/"
       aria-label="GearGarage home"
-      className={cn("inline-flex items-center gap-2 rounded-md", className)}
+      className={cn("inline-flex min-h-11 items-center gap-2 rounded-md", className)}
     >
       <LogoMark />
       <span className="text-lg font-semibold tracking-tight text-foreground">

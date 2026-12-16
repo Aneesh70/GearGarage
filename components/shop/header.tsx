@@ -44,6 +44,7 @@ export async function Header() {
         <form
           action="/products"
           role="search"
+          aria-label="Site"
           className="order-last flex w-full items-center md:order-none md:ml-4 md:max-w-md md:flex-1"
         >
           <label htmlFor="site-search" className="sr-only">
@@ -99,7 +100,7 @@ export async function Header() {
             <div className="hidden items-center gap-1 md:flex">
               <Link
                 href="/login"
-                className={cn(buttonVariants({ variant: "ghost" }), "h-11 px-3")}
+                className={cn(buttonVariants({ variant: "ghost" }), "h-11 min-w-11 px-3")}
               >
                 Log in
               </Link>

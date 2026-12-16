@@ -11,14 +11,14 @@ export function Footer() {
           <p className="text-sm text-muted-foreground">Parts that fit your ride.</p>
         </div>
         <nav aria-label="Footer" className="flex gap-6 text-sm">
-          <Link href="/products" className="text-muted-foreground hover:text-foreground">
+          <Link href="/products" className="inline-flex min-h-11 min-w-11 items-center text-muted-foreground hover:text-foreground">
             Shop
           </Link>
-          <Link href="/bundles" className="text-muted-foreground hover:text-foreground">
+          <Link href="/bundles" className="inline-flex min-h-11 min-w-11 items-center text-muted-foreground hover:text-foreground">
             Bundles
           </Link>
-          <span className="text-muted-foreground">About</span>
-          <span className="text-muted-foreground">Contact</span>
+          <span className="inline-flex min-h-11 items-center text-muted-foreground">About</span>
+          <span className="inline-flex min-h-11 items-center text-muted-foreground">Contact</span>
         </nav>
       </div>
       <div className="border-t border-border">

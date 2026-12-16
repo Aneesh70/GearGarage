@@ -88,7 +88,10 @@ export default async function CartPage() {
                 <dd className="tabular">-{formatRupees(cart.bundleSaving)}</dd>
               </div>
             )}
-            <p className="text-muted-foreground">Installation (optional) can be added at checkout.</p>
+            <div>
+              <dt className="sr-only">Installation</dt>
+              <dd className="text-muted-foreground">Installation (optional) can be added at checkout.</dd>
+            </div>
             <div className="mt-2 flex justify-between border-t border-border pt-3 text-base font-semibold">
               <dt>Total</dt>
               <dd className="tabular">{formatRupees(cart.total)}</dd>

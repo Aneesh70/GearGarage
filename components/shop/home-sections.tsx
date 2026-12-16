@@ -16,7 +16,7 @@ const seeAllClass = "inline-flex min-h-11 items-center text-sm font-medium text-
 function CardRow({ labelledBy, columns, children }: { labelledBy: string; columns: string; children: ReactNode }) {
   return (
     <div
-      role="region"
+      role="group"
       aria-labelledby={labelledBy}
       tabIndex={0}
       className="relative -mx-4 overflow-x-auto px-4 pb-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:-mx-6 sm:px-6 md:mx-0 md:overflow-visible md:px-0 md:pb-0"

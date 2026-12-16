@@ -14,7 +14,12 @@ import { vehicleLabel } from "@/lib/vehicle-label"
 import { getActiveVehicle } from "@/lib/vehicles"
 import { parseCatalogueQueryLenient } from "@/lib/validation/catalogue"
 
-export const metadata: Metadata = { title: "Products" }
+// A search has its own title, so tabs and screen readers can tell the two pages apart.
+export async function generateMetadata({ searchParams }: PageProps<"/products">): Promise<Metadata> {
+  const { q } = await searchParams
+  const text = typeof q === "string" ? q.trim().slice(0, 40) : ""
+  return { title: text ? `Search: ${text}` : "Products" }
+}
 
 export default async function ProductsPage({ searchParams }: PageProps<"/products">) {
   const raw = await searchParams
@@ -97,7 +102,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
           ) : (
             <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
               {list.items.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard key={product.id} product={product} headingLevel="h2" />
               ))}
             </ul>
           )}

@@ -41,7 +41,7 @@ export function ReviewsSection({ productId, productName, data }: Props) {
 
       {viewer === "anonymous" && (
         <p className="mb-4 text-sm text-muted-foreground">
-          <Link href={`/login?next=${encodeURIComponent(`/products/${productId}`)}`} className="inline-flex min-h-11 items-center underline">
+          <Link href={`/login?next=${encodeURIComponent(`/products/${productId}`)}`} className="inline-flex min-h-11 min-w-11 items-center underline">
             Log in
           </Link>{" "}
           to review a part you bought.

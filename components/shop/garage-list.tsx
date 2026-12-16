@@ -74,9 +74,8 @@ export function GarageList({ vehicles }: { vehicles: GarageEntry[] }) {
                   className="h-11"
                   disabled={busy}
                   onClick={() => run(vehicle, "activate")}
-                  aria-label={`Make ${vehicleLabel(vehicle)} active`}
                 >
-                  Make active
+                  Make<span className="sr-only"> {vehicleLabel(vehicle)}</span> active
                 </Button>
               )}
               <Button
@@ -85,9 +84,8 @@ export function GarageList({ vehicles }: { vehicles: GarageEntry[] }) {
                 className="h-11"
                 disabled={busy}
                 onClick={() => run(vehicle, "remove")}
-                aria-label={`Remove ${vehicleLabel(vehicle)}`}
               >
-                Remove
+                Remove<span className="sr-only"> {vehicleLabel(vehicle)}</span>
               </Button>
             </div>
           </li>

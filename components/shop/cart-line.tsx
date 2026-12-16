@@ -58,8 +58,8 @@ export function CartLine({ line, vehicleLabel }: CartLineProps) {
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <Link href={`/products/${line.productId}`} className="line-clamp-2 font-medium hover:underline">
-              {line.name}
+            <Link href={`/products/${line.productId}`} className="flex min-h-11 items-center font-medium hover:underline">
+              <span className="line-clamp-2">{line.name}</span>
             </Link>
             <p className="text-xs text-muted-foreground">{category}</p>
           </div>

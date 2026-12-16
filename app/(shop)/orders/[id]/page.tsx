@@ -65,8 +65,8 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
               </span>
               <span className="min-w-0 flex-1">
                 {item.product.isActive ? (
-                  <Link href={`/products/${item.product.id}`} className="line-clamp-2 hover:underline">
-                    {item.product.name}
+                  <Link href={`/products/${item.product.id}`} className="flex min-h-11 items-center hover:underline">
+                    <span className="line-clamp-2">{item.product.name}</span>
                   </Link>
                 ) : (
                   <span className="line-clamp-2">{item.product.name}</span>

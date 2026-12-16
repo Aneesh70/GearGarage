@@ -50,7 +50,7 @@ async function Content({ q }: { q: string | undefined }) {
         </Link>
       </div>
 
-      <form role="search" className="mb-6 flex gap-2">
+      <form role="search" aria-label="Products" className="mb-6 flex gap-2">
         <label htmlFor="admin-search" className="sr-only">
           Search products
         </label>
