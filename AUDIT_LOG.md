@@ -324,3 +324,4 @@ Append-only record of every decision and every file change made by Claude Code i
 | A-307 | 2026-12-16 | State change | Production deploy of step 4.6 | `vercel deploy --prod`, aliased to the production URL. No new environment variables. |
 | A-308 | 2026-12-16 | External call | One draft on the live admin form (the AI key set in Vercel) | Demo admin, new-product form at 375 px, name "Car Sun Shade": draft appeared after about 2 s; the form was left unsaved. Visitor call to the API got 401. A read-only checksum of all live products (name, description, price, stock, active) was the same before and after; temporary script deleted. |
 | A-309 | 2026-12-16 | Edit | `TODO.md` | Ticked O-6 after the user approved the deploy. |
+| A-310 | 2026-12-16 | State change | Git commit and push to `main` | Step 4.6 committed and pushed at the user's request. Secret scan before the push: no `.env` value in any trackable file, `.env` not tracked. |
