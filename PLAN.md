@@ -99,6 +99,8 @@ Phase notes:
 - 5.4 fixes: none needed, all 14 tests passed in 5.3.
 - 6.1 README written and approved. Decisions: demo logins published as the release checklist asks; only built features listed; diagram generated from the schema. AI did: the draft and checks. Owner to explain: the ER diagram.
 - 6.2 session logs written to `logs/` and approved. Decisions: built from the saved records, not `/export`; command output left out; secrets and personal details removed. AI did: the conversion and checks. Owner to explain: why secrets never go in the repository.
+- 6.3 secret scan of repository, history and `logs/`: no matches. AI did: the scan. Owner to explain: why `.env` is git-ignored and only `.env.example` is committed.
+- 6.4 live demo data reset with the seed. The demo admin login stays until after the demo, then is rotated or removed. Owner to explain: why the seed is safe to run again and what it deletes.
 
 ## Phase 5: Quality
 
