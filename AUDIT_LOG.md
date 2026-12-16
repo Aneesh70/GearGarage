@@ -357,3 +357,4 @@ Append-only record of every decision and every file change made by Claude Code i
 | A-340 | 2026-12-16 | Edit | `components/shop/cart-line.tsx`; second production deploy | Cart product name is at least 44 px tall. `lint`, `test` (260), `typecheck`, `build` passed before the deploy; live cart checked at all four widths (44 to 48 px, no sideways scroll). |
 | A-341 | 2026-12-16 | Run | Cleanup of live test rows | The demo shopper's test cart line and wishlist item deleted; orders, cart, wishlist, products and the active vehicle equal the baseline; temporary script deleted. |
 | A-342 | 2026-12-16 | Edit | `TODO.md` | Ticked the responsive, accessibility and performance line, as approved (lists load within about 2 s). |
+| A-343 | 2026-12-16 | State change | Git commit and push to `main` | Step 5.2 committed and pushed at the user's request. Secret scan before the push: no `.env` value in any trackable file, `.env` not tracked. |
