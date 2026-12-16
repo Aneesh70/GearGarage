@@ -9,6 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 
 import { FormField } from "@/components/shop/form-field"
 import { useDisplayTotal, useInstallation } from "@/components/shop/installation-context"
+import { UseLocationButton } from "@/components/shop/use-location-button"
 import { Button } from "@/components/ui/button"
 import { todayInKolkata } from "@/lib/format"
 import { INSTALLATION_FEE } from "@/lib/pricing"
@@ -60,6 +61,7 @@ export function CheckoutForm({ subtotal, discount, blocked }: { subtotal: number
     register,
     handleSubmit,
     setError,
+    setValue,
     control,
     formState: { errors },
   } = useForm<FormValues>({
@@ -164,6 +166,12 @@ export function CheckoutForm({ subtotal, discount, blocked }: { subtotal: number
           required
           error={errors.address?.message}
           {...register("address")}
+        />
+        <UseLocationButton
+          onFound={({ city, pincode }) => {
+            if (city) setValue("city", city, { shouldValidate: true, shouldDirty: true })
+            if (pincode) setValue("pincode", pincode, { shouldValidate: true, shouldDirty: true })
+          }}
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField id="city" label="City" autoComplete="address-level2" required error={errors.city?.message} {...register("city")} />

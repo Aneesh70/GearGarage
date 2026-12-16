@@ -10,6 +10,7 @@ export const CHECKOUT_LIMIT = 10
 export const ADMIN_WRITE_LIMIT = 60
 export const AI_LIMIT = 10
 export const REVIEW_LIMIT = 5
+export const GEOCODE_LIMIT = 6
 
 const hits = new Map<string, number[]>()
 
