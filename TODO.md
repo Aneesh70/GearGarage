@@ -112,7 +112,7 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 - [x] S-4 Installation booking: Rs 299 option, date picker blocking past dates, `installation_fee` and `install_date` saved and shown in order details
 - [x] S-5 Bundles: admin creates bundles priced below the item total, saving displayed, fit tag only if all items fit, adding to cart adds the items
 - [x] S-6 Use my location: Geolocation with Nominatim fills city and pincode; denial shows a message and leaves the form editable (T-14)
-- [ ] Redeploy and test on the live URL after each feature
+- [x] Redeploy and test on the live URL after each feature
 
 ## Phase 4: Tier 3 enhancements (in priority order, after Tier 2)
 
@@ -144,7 +144,7 @@ Source: `GearGarage PRD.md`. Work proceeds in phases, starting with design.
 ## Phase 7: Demo preparation
 
 - [ ] Rehearse the demo walkthrough (PRD section 13)
-- [ ] Prepare one prompt that worked and one that failed, with the fix
+- [x] Prepare one prompt that worked and one that failed, with the fix
 - [ ] Have ready: live URL in a private window, shopper and admin logins, database viewer, GitHub repository, hosting dashboard
 - [ ] Test screen sharing
 - [ ] Be able to name every table and which one changes on each action
