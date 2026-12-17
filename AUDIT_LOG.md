@@ -383,3 +383,4 @@ Append-only record of every decision and every file change made by Claude Code i
 | A-366 | 2026-12-17 | State change | Git commit and push to `main` | Demo sheet committed and pushed at the user's request. Secret scan before the push: no `.env` value in any trackable file. |
 | A-367 | 2026-12-17 | Decision | Database password | Owner chose not to reset it, after being told the risk. Removed the password mention from `docs/demo-sheet.md`. Not committed. |
 | A-368 | 2026-12-17 | State change | Git commit and push to `main` | Demo sheet change committed and pushed at the user's request. Secret scan before the push: no `.env` value in any trackable file. |
+| A-369 | 2026-12-17 | Edit | `logs/` (regenerated), commit and push to `main` | At the user's request the session logs were rebuilt to include the latest steps, with the same removals, plus remarks about passwords and part of a project id. Checked: no `.env` value, email, account name or key. |
