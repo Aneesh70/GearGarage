@@ -78,7 +78,7 @@ Every write checks, in order: guard, validate, ownership or role, database, resp
 
 **One that worked:** step 3.1, "audit every admin page and API, private pages, `next` redirects". The audit ran 23 pages and 29 API calls as four kinds of user, and found that a visitor opening an admin sub-page was sent back to `/admin` after login instead of the page they asked for. The guard moved from the shared layout to each page, and a test now keeps it there (`AUDIT_LOG.md` A-194, A-195).
 
-**One that failed:** "I am giving you the email of my GitHub which is connected to Supabase. You can take the access and do it by yourself." An email address gives no access, so Claude declined. Fix: the project was created in Supabase by hand, the connection strings went into the git-ignored `.env`, and the database password, which had been typed into chat, was reset (`AUDIT_LOG.md` A-074, A-077, A-080). The prompt is in the [second session log](../logs/session-2-2026-12-15.md).
+**One that failed:** "I am giving you the email of my GitHub which is connected to Supabase. You can take the access and do it by yourself." An email address gives no access, so Claude declined. Fix: the project was created in Supabase by hand and the connection strings went into the git-ignored `.env` (`AUDIT_LOG.md` A-074, A-077). The prompt is in the [second session log](../logs/session-2-2026-12-15.md).
 
 **Lesson:** give the AI a clear, checkable task, and give access through configuration, never through chat.
 
